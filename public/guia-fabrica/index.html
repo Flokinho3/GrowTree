@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Guia da Fábrica</title>
+<meta name="claude:search" content="Protótipo de um guia de cadeias de produção no tema de Factorio, em português. A pessoa pesquisa um item, vê a tree de produção com o tempo em cada linha, informa as máquinas da sua fábrica para achar o gargalo e consulta o banco de itens. Visual de painéis cinza, terreno e esteiras.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/estilo.css">
+<style>
+.vazia{min-height:max(640px,calc(100vh - 110px));display:grid;place-items:center;position:relative;overflow:hidden}
+.vazia>svg{position:absolute;inset:0;width:100%;height:100%}
+.vazia .painel{position:relative;max-width:430px;text-align:center;padding:24px}
+.vazia h1{margin-bottom:8px}.vazia p{margin-bottom:14px}
+.vazia.alvo{box-shadow:inset 0 0 0 4px var(--laranja)}
+.fantasma{fill:#7ec8ef2e;stroke:#a5dcf8;stroke-width:2;stroke-dasharray:7 5}
+.trilho{fill:none;stroke:#a5dcf8;stroke-width:12;opacity:.32}
+@media(max-width:900px){.vazia{order:-1;min-height:400px}}
+.recs{margin:0 0 8px 20px;border-left:2px solid #6a686a;padding-left:8px}.recs .slot{width:32px;height:32px}.recs .ico{width:26px;height:26px}
+</style>
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="index.html">Guia da Fábrica</a>
+  <nav aria-label="Páginas"><a href="index.html" aria-current="page">Início</a><a href="fabrica.html">Minha fábrica</a><a href="bd.html">Banco de dados</a></nav>
+  <div class="busca">
+    <input id="busca" type="search" autocomplete="off" aria-label="Pesquisar item" placeholder="Pesquisar item, máquina ou tag">
+    <div id="resultados" hidden></div>
+  </div>
+</header>
+<main class="grade">
+  <aside>
+    <section class="painel"><h2>Módulos prontos</h2><div class="furo" id="modulos"></div></section>
+    <section class="painel"><h2>Últimos pesquisados</h2><div class="furo" id="recentes"></div><p class="nota" id="aviso-recentes" style="margin-top:8px"></p></section>
+  </aside>
+  <section class="terreno vazia" id="vazia" aria-label="Tree vazia">
+    <svg viewBox="0 0 1100 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path class="trilho" d="M190 110H330M190 250H290V180H330M190 400H330M190 530H290V400H330M470 145H760V300H860M470 400H760V330H860"/>
+      <g class="fantasma"><rect x="50" y="75" width="140" height="70"/><rect x="50" y="215" width="140" height="70"/><rect x="50" y="365" width="140" height="70"/><rect x="50" y="495" width="140" height="70"/><rect x="330" y="110" width="140" height="70"/><rect x="330" y="365" width="140" height="70"/><rect x="860" y="265" width="170" height="100"/></g>
+    </svg>
+    <div class="painel">
+      <h1>O que você quer produzir?</h1>
+      <p>Pesquise um item ou arraste um módulo para cá. A cadeia aparece montada, da base até o produto.</p>
+      <button class="botao verde" id="comecar" type="button">Pesquisar item</button>
+    </div>
+  </section>
+</main>
+<script src="js/dados.js"></script>
+<script src="js/comum.js"></script>
+<script>
+{
+const linha = (i, sub) => `<a class="linha" draggable="true" data-id="${i.id}" href="tree.html#${i.id}">${slot(i)}<span>${i.nome}${sub ? `<small>${sub}</small>` : ''}</span>${seloDLC(i)}</a>`;
+$('#modulos').innerHTML = MODULOS.map(([id, nome]) => linha(POR_ID[id], nome)).join('');
+
+// Últimos pesquisados + recomendações de subprodutos com a mesma tag
+const salvos = (ler('gf-recentes') || []).filter(id => POR_ID[id]);
+const recentes = (salvos.length ? salvos : ['advanced-circuit', 'engine-unit']).slice(0, 3);
+$('#aviso-recentes').textContent = salvos.length ? 'As sugestões têm tags em comum com cada item.' : 'Exemplo. Sua primeira pesquisa substitui esta lista.';
+const vistos = new Set(recentes);
+$('#recentes').innerHTML = recentes.map(id => {
+  const i = POR_ID[id];
+  const comuns = o => o.tags.filter(t => i.tags.includes(t)).length;
+  const recs = ITENS.filter(o => o.tipo === 'subproduto' && !vistos.has(o.id) && comuns(o)).sort((a, b) => comuns(b) - comuns(a)).slice(0, 2);
+  recs.forEach(o => vistos.add(o.id));
+  return linha(i) + `<div class="recs">${recs.map(o => linha(o)).join('')}</div>`;
+}).join('');
+
+$('#comecar').addEventListener('click', () => $('#busca').focus());
+const vazia = $('#vazia');
+document.addEventListener('dragstart', e => { const a = e.target.closest('[data-id]'); if (a) e.dataTransfer.setData('text/plain', a.dataset.id); });
+vazia.addEventListener('dragover', e => { e.preventDefault(); vazia.classList.add('alvo'); });
+vazia.addEventListener('dragleave', () => vazia.classList.remove('alvo'));
+vazia.addEventListener('drop', e => {
+  e.preventDefault(); vazia.classList.remove('alvo');
+  const id = e.dataTransfer.getData('text/plain');
+  if (POR_ID[id]) location.href = 'tree.html#' + id;
+});
+}
+</script>
+</body>
+</html>

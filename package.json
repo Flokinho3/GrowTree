@@ -7,8 +7,13 @@
     "dev": "vite",
     "build": "vite build",
     "dump:factorio": "node src/BD/dump-factorio-data.js",
-    "lint": "oxlint",
+    "db:import": "node src/BD/import-factorio-data.js",
+    "api": "node src/BD/server.js",
+    "lint": "oxlint --ignore-pattern public/guia-fabrica/js/**/*.js",
     "preview": "vite preview"
+  },
+  "engines": {
+    "node": ">=22.13.0"
   },
   "dependencies": {
     "react": "^19.3.1",

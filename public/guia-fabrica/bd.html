@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Banco de dados</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/estilo.css">
+<style>
+.grade{grid-template-columns:minmax(0,1fr) 370px}
+.filtros{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.filtros .botao[aria-pressed=true]{background:var(--laranja);box-shadow:inset 0 2px #ffc777,inset 0 -3px #a8620f}
+.filtros select{width:auto;flex:1 1 170px}
+.filtros input{flex:2 1 240px}
+.paginacao{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--fraco);font-weight:600;font-size:14px;padding:4px 8px}
+td{padding:5px 8px;border-top:1px solid #434143}tbody tr{cursor:pointer}tbody tr:hover{background:#4a3a20}tbody tr.sel{background:#6b4a1d}
+td button{all:unset;cursor:pointer;font-weight:600}td button:focus-visible{outline:3px solid var(--laranja)}
+code,pre{font:14px/1.5 ui-monospace,Consolas,monospace}code{overflow-wrap:anywhere;color:#e9dcc6}
+.furo{overflow:hidden}table{table-layout:fixed}th:first-child,td:first-child{width:56px}.c-id{width:36%}.c-tipo{width:18%}.c-icone{width:12%}td.c-id code{word-break:normal}
+pre{margin:0;overflow-x:auto;color:#cfe7c4}
+.lado{position:sticky;top:16px}.cabeca{display:flex;gap:12px;align-items:center;margin-bottom:12px}.cabeca .slot{width:60px;height:60px}.cabeca .ico{width:48px;height:48px}.cabeca h2{margin:0;font-size:22px}
+.lado h3{margin:14px 0 6px}
+.icone-jogo{display:block;width:36px;height:36px;object-fit:contain}
+@media(max-width:900px){.grade{grid-template-columns:minmax(0,1fr)}.lado{position:static}}
+@media(max-width:600px){.c-id,.c-tipo,.c-icone{display:none}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="index.html">Guia da Fábrica</a>
+  <nav aria-label="Páginas"><a href="index.html">Início</a><a href="fabrica.html">Minha fábrica</a><a href="bd.html" aria-current="page">Banco de dados</a></nav>
+  <div class="busca">
+    <input id="busca" type="search" autocomplete="off" aria-label="Pesquisar item" placeholder="Pesquisar item, máquina ou tag">
+    <div id="resultados" hidden></div>
+  </div>
+</header>
+<main class="grade">
+  <section class="painel">
+    <h1>Banco de dados</h1>
+    <div class="filtros" id="filtros"></div>
+    <div class="furo"><table>
+      <thead><tr><th>Img</th><th>Nome</th><th class="c-id">ID</th><th class="c-tipo">Tipo</th><th class="c-icone">Ícone</th></tr></thead>
+      <tbody id="corpo"></tbody>
+    </table>
+      <div class="paginacao"><button class="botao" id="anterior" type="button">Anterior</button><span class="nota" id="pagina"></span><button class="botao" id="proximo" type="button">Próxima</button></div>
+    </div>
+    <p class="nota" id="conta" style="margin-top:8px"></p>
+  </section>
+  <aside class="painel lado" id="detalhe" aria-live="polite"></aside>
+</main>
+<script src="js/bd-sqlite.js"></script>
+</body>
+</html>

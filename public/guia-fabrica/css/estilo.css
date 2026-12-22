@@ -1,0 +1,50 @@
+:root{color-scheme:dark;--chao:#4b3d2a;--chao2:#3b3022;--painel:#383738;--fundo:#242324;--aba:#4b4a4b;--tinta:#f1ede6;--titulo:#ffe6c0;--fraco:#c2bdb4;--laranja:#f39a2e;--verde:#6cc46f;--vermelho:#ff6b5e;--amarelo:#ffd04a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--tinta);font:16px/1.5 "Titillium Web","Segoe UI",sans-serif;overflow-x:clip;background:radial-gradient(60rem 30rem at 85% 10%,#5c4a31 0,transparent 70%),radial-gradient(50rem 40rem at 5% 90%,#33291c 0,transparent 70%),var(--chao)}
+h1,h2,h3,p{margin:0}h1,h2,h3{color:var(--titulo);line-height:1.15;font-weight:700}
+h1{font-size:32px}h2{font-size:19px}h3{font-size:16px}
+a{color:inherit}small{font-size:13px;color:var(--fraco);display:block}
+:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+
+/* topo */
+.topo{background:var(--painel);border-bottom:3px solid #1a191a;box-shadow:inset 0 2px #5d5b5d,0 4px 10px #0006;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 20px;position:relative;z-index:5}
+.marca{font-size:20px;font-weight:700;color:var(--titulo);text-decoration:none}
+.topo nav{display:flex;gap:4px;order:3}
+.botao,.topo nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 14px;border:0;background:#8e8d8e;color:#151415;font:600 16px/1.2 "Titillium Web","Segoe UI",sans-serif;text-decoration:none;cursor:pointer;box-shadow:inset 0 2px #b9b8b9,inset 0 -3px #5c5b5c}
+.botao:hover,.topo nav a:hover,.topo nav a[aria-current]{background:var(--laranja);box-shadow:inset 0 2px #ffc777,inset 0 -3px #a8620f}
+.botao.verde{background:var(--verde);box-shadow:inset 0 2px #a5e6a7,inset 0 -3px #3b7d3e}.botao.verde:hover{background:#86da89}
+.busca{flex:1 1 280px;position:relative}
+input,select{width:100%;min-height:44px;font:16px "Titillium Web","Segoe UI",sans-serif;padding:6px 12px;border:0;color:#151415;background:#d9d3c7;box-shadow:inset 0 3px 4px #0006}
+input::placeholder{color:#5b564d}
+#resultados{position:absolute;inset:calc(100% + 4px) 0 auto;background:var(--painel);box-shadow:0 0 0 2px #1a191a,0 10px 24px #000a;padding:6px;z-index:9}
+#resultados a{display:flex;gap:10px;align-items:center;padding:5px;text-decoration:none}
+#resultados a>span:nth-child(2){flex:1}#resultados b{line-height:1.2}
+#resultados a:hover,#resultados a.foco{background:#6b4a1d}#resultados p{padding:10px}
+
+/* painéis */
+.painel{background:var(--painel);box-shadow:inset 0 2px #5d5b5d,0 0 0 2px #1a191a,0 6px 14px #0006;padding:14px}
+.painel+.painel{margin-top:16px}.grade>.painel{margin:0}.painel h2{margin-bottom:10px}
+.furo{background:var(--fundo);box-shadow:inset 0 3px 6px #000a;padding:12px}
+.grade{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;padding:16px 20px 28px;max-width:1720px;margin:auto;align-items:start}
+.slot{flex:none;display:grid;place-items:center;width:40px;height:40px;background:#5a595a;box-shadow:inset 0 2px 4px #0009,inset 0 -1px #7d7c7d}
+.ico{width:32px;height:32px;display:block}
+.dlc{flex:none;background:#7a3fb0;color:#fff;font-size:13px;font-weight:700;padding:1px 7px}
+.linha{display:flex;gap:10px;align-items:center;padding:4px;text-decoration:none;min-height:48px;line-height:1.2}
+a.linha:hover{background:#6b4a1d}.linha>span:nth-child(2){flex:1}
+.nota{font-size:14px;color:#e9dcc6}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{background:#565456;padding:2px 9px;font-size:14px}
+
+/* terreno e tree */
+.terreno{overflow:auto;background:linear-gradient(#0002 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#0002 1px,transparent 1px) 0 0/32px 32px,radial-gradient(30rem 20rem at 70% 30%,#77613f,transparent),#64512f;box-shadow:inset 0 0 0 2px #1a191a,inset 0 0 40px #0007}
+.planta{position:relative;margin:auto}.planta svg:not(.ico){position:absolute;inset:0}
+.planta text{fill:#fff6e2;font-size:14px;font-weight:600;text-anchor:middle;paint-order:stroke;stroke:#2c2213;stroke-width:4px;stroke-linejoin:round}
+.leito{fill:none;stroke:#2f2e2f;stroke-width:14}.leito.cano{stroke:#8b9196;stroke-width:12}
+.fluxo{fill:none;stroke:#e6b93e;stroke-width:6;stroke-dasharray:5 11;animation:anda .7s linear infinite}
+.fluxo.cano{stroke:var(--cor);stroke-dasharray:none;animation:none}
+@keyframes anda{to{stroke-dashoffset:-16}}
+.no small{display:block;margin-top:3px;font-weight:400;font-size:12px;line-height:1.1;color:var(--fraco)}
+.no{position:absolute;height:64px;display:flex;align-items:center;gap:7px;padding:5px 6px;text-align:left;font:600 14px/1.1 "Titillium Web","Segoe UI",sans-serif;color:var(--tinta);text-decoration:none;background:var(--painel);border:0;box-shadow:inset 0 2px #6a686a,0 0 0 2px #1a191a,0 4px 6px #0007;cursor:pointer}
+.no:hover{background:#7d541c}.no.final{box-shadow:inset 0 2px #6a686a,0 0 0 3px var(--laranja),0 4px 8px #0008}
+@media(max-width:900px){.grade{grid-template-columns:minmax(0,1fr);padding:12px}.topo{padding:10px 12px}.topo nav{width:100%}.topo nav a{flex:1;text-align:center;padding:6px;font-size:15px}h1{font-size:27px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

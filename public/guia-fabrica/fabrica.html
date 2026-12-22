@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Minha fábrica</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/estilo.css">
+<style>
+.grade{grid-template-columns:350px minmax(0,1fr)}
+.meta{display:grid;grid-template-columns:1fr 104px;gap:10px;margin-bottom:12px}.meta label{font-size:14px;color:var(--fraco)}
+.maq{display:grid;grid-template-columns:40px 1fr auto;gap:2px 10px;align-items:center;padding:7px 4px;border-bottom:1px solid #434143;line-height:1.2}
+.maq:last-child{border:0}.maq.sel{background:#59451f}
+.passo{display:flex}.passo .botao{width:44px;padding:0;font-size:20px}.passo output{width:38px;display:grid;place-items:center;font-weight:700}
+.barra{grid-column:1/-1;height:7px;background:#111;margin-top:4px}.barra i{display:block;height:100%;background:var(--verde)}
+.maq.falta .barra i{background:var(--amarelo)}.maq.gargalo .barra i{background:var(--vermelho)}
+.veredito{display:grid;grid-template-columns:auto 1fr auto;gap:8px 28px;align-items:center;margin-bottom:16px}
+.numero{font-size:46px;font-weight:700;line-height:1;color:var(--titulo)}.numero small{font-size:15px;font-weight:400;margin-top:5px}
+.veredito h1{font-size:26px}.veredito.ruim h1{color:var(--vermelho)}.veredito.bom h1{color:var(--verde)}
+#tree{min-height:400px;display:grid;align-items:center}
+.cab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}.cab h2{margin:0}
+.no{transition:opacity .25s}.no.oculto{opacity:.35}
+.no.ok{box-shadow:0 0 0 3px var(--verde),0 4px 6px #0007}.no.falta{box-shadow:0 0 0 3px var(--amarelo),0 4px 6px #0007}
+.no.gargalo{background:#7c2620;box-shadow:0 0 0 4px var(--vermelho),0 0 22px 5px #ff4a3a99}
+.fluxo:not(.cano).falta{animation-duration:2s}.fluxo.gargalo{stroke:var(--vermelho);animation-duration:5s}
+.chave{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px}.chave i{display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-1px}
+@media(max-width:900px){.grade{grid-template-columns:minmax(0,1fr)}.grade>div{order:-1}.veredito{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="index.html">Guia da Fábrica</a>
+  <nav aria-label="Páginas"><a href="index.html">Início</a><a href="fabrica.html" aria-current="page">Minha fábrica</a><a href="bd.html">Banco de dados</a></nav>
+  <div class="busca">
+    <input id="busca" type="search" autocomplete="off" aria-label="Pesquisar item" placeholder="Pesquisar item, máquina ou tag">
+    <div id="resultados" hidden></div>
+  </div>
+</header>
+<main class="grade">
+  <aside class="painel">
+    <h2>Suas máquinas</h2>
+    <div class="meta">
+      <label>Produto<select id="produto"></select></label>
+      <label>Meta/min<input id="meta" type="number" min="1" max="9999" inputmode="numeric"></label>
+    </div>
+    <div class="furo" id="maquinas"></div>
+    <p class="nota" style="margin-top:8px">Fábrica de exemplo. Ajuste as quantidades para refletir a sua.</p>
+  </aside>
+  <div>
+    <section class="painel veredito" id="veredito" aria-live="polite">
+      <div class="numero"><span id="real"></span><small id="alvo"></small></div>
+      <div><h1 id="frase"></h1><p id="porque"></p></div>
+      <button class="botao verde" id="corrigir" type="button"></button>
+    </section>
+    <section class="painel">
+      <div class="cab"><h2>Como a fábrica está</h2><button class="botao" id="percorrer" type="button">Percorrer da base</button></div>
+      <div class="terreno" id="tree" tabindex="0" aria-label="Situação da fábrica"></div>
+      <p class="nota chave"><span><i style="background:var(--verde)"></i>Dá conta da meta</span><span><i style="background:var(--amarelo)"></i>Abaixo da meta</span><span><i style="background:var(--vermelho)"></i>Gargalo atual</span></p>
+    </section>
+  </div>
+</main>
+<script src="js/dados.js"></script>
+<script src="js/comum.js"></script>
+<script>
+{
+const EXEMPLO = { produto: 'advanced-circuit', meta: 30, maq: { 'advanced-circuit': 4, 'electronic-circuit': 1, 'copper-cable': 1, 'copper-plate': 4, 'copper-ore': 5, 'iron-plate': 4, 'iron-ore': 2, 'plastic-bar': 1, coal: 1, 'petroleum-gas': 1, 'crude-oil': 2 } };
+const salvo = ler('gf-fabrica');
+let est = salvo && POR_ID[salvo.produto] && salvo.meta > 0 && salvo.maq ? salvo : EXEMPLO;
+let lista = [], fundo = 0, relogio;
+
+// Soma a necessidade de cada item e compara com o que as máquinas entregam
+function calcular() {
+  const mapa = {};
+  for (const n of montarArvore(est.produto).nos) {
+    const r = mapa[n.item.id] ||= { item: n.item, precisa: 0, prof: 0 };
+    r.precisa += n.qtd * est.meta; r.prof = Math.max(r.prof, n.prof);
+  }
+  lista = Object.values(mapa).sort((a, b) => b.prof - a.prof);
+  for (const r of lista) {
+    r.ideal = r.precisa * tempoUnidade(r.item) / 60;
+    r.tem = est.maq[r.item.id] ??= Math.max(1, Math.floor(r.ideal));
+    r.razao = r.tem / r.ideal;
+  }
+  const pior = lista.reduce((a, b) => b.razao < a.razao - 1e-9 ? b : a);
+  for (const r of lista) r.estado = r.razao >= 1 - 1e-9 ? 'ok' : r === pior ? 'gargalo' : 'falta';
+  return pior;
+}
+function pintarNos(ate) { // ate = profundidade já percorrida (0 = tudo)
+  const est = Object.fromEntries(lista.map(r => [r.item.id, r.estado]));
+  document.querySelectorAll('#tree [data-id]').forEach(el => {
+    el.classList.remove('ok', 'falta', 'gargalo', 'oculto');
+    const prof = el.dataset.prof;
+    if (prof !== undefined && +prof < ate) el.classList.add('oculto');
+    else if (ate === 0 || prof !== undefined) el.classList.add(est[el.dataset.id]);
+  });
+}
+function mostrar() {
+  const pior = calcular(), falta = pior.estado === 'gargalo';
+  guardar('gf-fabrica', est);
+  $('#maquinas').innerHTML = lista.map(r => `<div class="maq ${r.estado}" id="m-${r.item.id}">${slot(r.item)}<span>${r.item.nome}<small>${PRODUTORES[r.item.maq].nome}</small></span>
+    <span class="passo"><button class="botao" type="button" data-menos="${r.item.id}" aria-label="Menos uma máquina de ${r.item.nome}">−</button><output>${r.tem}</output><button class="botao" type="button" data-mais="${r.item.id}" aria-label="Mais uma máquina de ${r.item.nome}">+</button></span>
+    <small style="grid-column:1/-1">Atende ${fmt(Math.floor(Math.min(r.razao, 99) * 100))}% da meta, ideal ${Math.ceil(r.ideal - 1e-9)}</small>
+    <span class="barra"><i style="width:${Math.min(100, r.razao * 100)}%"></i></span></div>`).join('');
+  $('#real').textContent = fmt(est.meta * Math.min(1, pior.razao)) + '/min';
+  $('#alvo').textContent = `de ${fmt(est.meta)}/min de ${POR_ID[est.produto].nome}`;
+  $('#veredito').className = 'painel veredito ' + (falta ? 'ruim' : 'bom');
+  const mais = Math.ceil(pior.ideal - 1e-9) - pior.tem;
+  $('#frase').textContent = falta ? 'Gargalo: ' + pior.item.nome : 'Fábrica sem gargalo';
+  $('#porque').textContent = falta
+    ? `A meta pede ${fmt(pior.precisa)}/min e ${pior.tem === 1 ? 'a sua máquina entrega' : `as suas ${pior.tem} máquinas entregam`} ${fmt(pior.precisa * pior.razao)}/min.`
+    : 'Todas as etapas dão conta da meta. Aumente a meta para achar o próximo limite.';
+  $('#corrigir').hidden = !falta;
+  $('#corrigir').textContent = `Adicionar ${mais} máquina${mais > 1 ? 's' : ''}`;
+  $('#corrigir').onclick = () => { est.maq[pior.item.id] += mais; atualizar(); };
+}
+function atualizar() { clearInterval(relogio); mostrar(); pintarNos(0); mostrarGargalo(); }
+function percorrer() {
+  clearInterval(relogio);
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return pintarNos(0);
+  let p = fundo; pintarNos(p);
+  relogio = setInterval(() => { pintarNos(Math.max(--p, 0)); if (p <= 0) clearInterval(relogio); }, 600);
+}
+function mostrarGargalo() { // rola a tree até o gargalo quando ela não cabe na tela
+  const r = lista.find(r => r.estado === 'gargalo'), t = $('#tree');
+  const no = r && t.querySelector(`.no[data-id="${r.item.id}"]`);
+  if (no) t.scrollLeft += no.getBoundingClientRect().left - t.getBoundingClientRect().left - t.clientWidth / 2 + 60;
+}
+function redesenhar() { mostrar(); fundo = desenharArvore($('#tree'), est.produto, { botao: true }).fundo; percorrer(); mostrarGargalo(); }
+
+$('#produto').innerHTML = ITENS.filter(i => i.receita).map(i => `<option value="${i.id}">${i.nome}${i.dlc ? ' (DLC)' : ''}</option>`).join('');
+$('#produto').value = est.produto; $('#meta').value = est.meta;
+$('#produto').addEventListener('change', e => { est = { produto: e.target.value, meta: est.meta, maq: {} }; redesenhar(); });
+$('#meta').addEventListener('input', e => { const v = +e.target.value; if (v > 0) { est.meta = Math.min(v, 9999); atualizar(); } });
+$('#maquinas').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const { mais, menos } = b.dataset, id = mais || menos;
+  est.maq[id] = Math.max(0, est.maq[id] + (mais ? 1 : -1));
+  atualizar();
+  document.querySelector(`[data-${mais ? 'mais' : 'menos'}="${id}"]`).focus();
+});
+$('#tree').addEventListener('click', e => {
+  const n = e.target.closest('.no'); if (!n) return;
+  document.querySelectorAll('.maq.sel').forEach(x => x.classList.remove('sel'));
+  const m = document.getElementById('m-' + n.dataset.id);
+  m.classList.add('sel'); m.scrollIntoView({ block: 'center' });
+});
+$('#percorrer').addEventListener('click', percorrer);
+redesenhar();
+}
+</script>
+</body>
+</html>

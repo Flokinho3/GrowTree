@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tree de produção</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/estilo.css">
+<style>
+.losango{width:96px;height:96px;margin:32px auto 36px;transform:rotate(45deg);background:#5a595a;box-shadow:inset 0 3px 6px #000a,0 0 0 4px var(--laranja);display:grid;place-items:center}
+.losango .ico{width:62px;height:62px;transform:rotate(-45deg)}
+#nome{text-align:center;font-size:26px;margin-bottom:12px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}dt{color:var(--fraco)}dd{margin:0;text-align:right;font-weight:600}
+#avisos{display:grid;gap:8px;margin-bottom:16px}
+.aviso{display:flex;gap:12px;align-items:center;background:#59451f;box-shadow:0 0 0 2px #1a191a,inset 5px 0 var(--amarelo);padding:9px 14px 9px 18px}
+.aviso.roxo{background:#4a2c66;box-shadow:0 0 0 2px #1a191a,inset 5px 0 #c48af5}
+.aviso.livre{background:#2d4a2f;box-shadow:0 0 0 2px #1a191a,inset 5px 0 var(--verde)}
+#tree{min-height:420px;display:grid;align-items:center}
+.pe{margin-top:10px}
+@media(max-width:900px){aside{display:contents}.usos{order:1;margin:0!important}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="index.html">Guia da Fábrica</a>
+  <nav aria-label="Páginas"><a href="index.html">Início</a><a href="fabrica.html">Minha fábrica</a><a href="bd.html">Banco de dados</a></nav>
+  <div class="busca">
+    <input id="busca" type="search" autocomplete="off" aria-label="Pesquisar item" placeholder="Pesquisar item, máquina ou tag">
+    <div id="resultados" hidden></div>
+  </div>
+</header>
+<main class="grade">
+  <aside>
+    <section class="painel">
+      <div class="losango" id="losango"></div>
+      <h1 id="nome"></h1>
+      <div class="furo"><dl id="info"></dl></div>
+      <div class="tags" id="tags" style="margin-top:12px"></div>
+    </section>
+    <section class="painel usos"><h2>Usado em</h2><div class="furo" id="usos"></div></section>
+  </aside>
+  <div>
+    <div id="avisos" aria-label="Avisos"></div>
+    <section class="painel">
+      <h2 id="titulo-tree"></h2>
+      <div class="terreno" id="tree" tabindex="0" aria-label="Cadeia de produção"></div>
+      <p class="nota pe">Cada linha mostra a quantidade e o tempo de uma única máquina para fazer 1 unidade do produto final. Clique em um item para abrir a tree dele. Dados de exemplo.</p>
+    </section>
+  </div>
+</main>
+<script src="js/dados.js"></script>
+<script src="js/comum.js"></script>
+<script>
+{
+function abrir() {
+  const item = POR_ID[location.hash.slice(1)] || POR_ID['electronic-circuit'];
+  guardar('gf-recentes', [item.id, ...(ler('gf-recentes') || []).filter(x => x !== item.id)].slice(0, 6));
+  document.title = item.nome + ' | Tree de produção';
+  $('#losango').innerHTML = icone(item);
+  $('#nome').textContent = item.nome;
+  const p = PRODUTORES[item.maq];
+  $('#info').innerHTML = [
+    ['Tipo', TIPOS[item.tipo]], ['Feito em', p.nome], ['Ciclo', fmtTempo(item.tempo / p.vel)],
+    ['Rende', fmt(item.rende || 1) + ' por ciclo'], ['Uma máquina', fmt(60 / tempoUnidade(item)) + '/min'], ['Versão', item.dlc || 'Jogo base'],
+  ].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('#tags').innerHTML = item.tags.map(t => `<span class="tag">${t}</span>`).join('');
+  const usos = usadoEm(item.id);
+  $('#usos').innerHTML = usos.length ? usos.map(i => `<a class="linha" href="tree.html#${i.id}">${slot(i)}<span>${i.nome}</span>${seloDLC(i)}</a>`).join('') : '<p class="nota">Nenhuma receita do banco de exemplo usa este item.</p>';
+
+  $('#titulo-tree').textContent = item.receita ? 'Da base até o produto' : 'Item de base, extraído direto do terreno';
+  const { nos } = desenharArvore($('#tree'), item.id);
+  $('#tree').scrollLeft = 0;
+
+  const unicos = [...new Set(nos.map(n => n.item))];
+  const dlc = unicos.filter(i => i.dlc);
+  const avisos = [];
+  if (dlc.length) avisos.push(`<div class="aviso roxo"><span class="dlc">DLC</span><span>Precisa de ${dlc[0].dlc}: ${dlc.map(i => i.nome).join(', ')}.</span></div>`);
+  unicos.filter(i => i.aviso).forEach(i => avisos.push(`<div class="aviso"><span><b>${i.nome}.</b> ${i.aviso}</span></div>`));
+  $('#avisos').innerHTML = avisos.join('') || '<div class="aviso livre">Sem avisos: tudo nesta cadeia está no jogo base.</div>';
+}
+addEventListener('hashchange', () => { abrir(); scrollTo(0, 0); });
+abrir();
+}
+</script>
+</body>
+</html>

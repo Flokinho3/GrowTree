@@ -1,8 +1,11 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { setTimeout as delay } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
 
 const factorioAppId = '427520';
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const executableRelativePaths = [
   path.join('common', 'Factorio', 'bin', 'x64', 'factorio.exe'),
   path.join('common', 'Factorio', 'bin', 'x86', 'factorio.exe'),
@@ -88,23 +91,83 @@ function findFactorioExecutable() {
   );
 }
 
+function getRunningFactorioProcesses() {
+  const taskList = spawnSync(
+    path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tasklist.exe'),
+    ['/FI', 'IMAGENAME eq factorio.exe', '/FO', 'CSV', '/NH'],
+    { encoding: 'utf8', windowsHide: true },
+  );
+
+  if (taskList.error) {
+    throw taskList.error;
+  }
+  if (taskList.status !== 0) {
+    throw new Error(`Could not check for running Factorio processes: ${taskList.stderr}`);
+  }
+
+  return taskList.stdout
+    .split(/\r?\n/)
+    .filter((line) => /^"factorio\.exe"/i.test(line));
+}
+
+function modifiedAfter(filePath, previousModifiedAt) {
+  return existsSync(filePath) && statSync(filePath).mtimeMs > previousModifiedAt;
+}
+
+async function runDump(executable, option, sentinelPath) {
+  const previousModifiedAt = existsSync(sentinelPath) ? statSync(sentinelPath).mtimeMs : 0;
+  const result = spawnSync(executable, [option], {
+    cwd: path.dirname(executable),
+    stdio: 'inherit',
+    windowsHide: true,
+  });
+
+  if (result.error) {
+    throw result.error;
+  }
+  if (result.status !== 0) {
+    throw new Error(`Factorio exited with status ${result.status} while running ${option}.`);
+  }
+
+  const deadline = Date.now() + 10 * 60 * 1000;
+  while (Date.now() < deadline) {
+    const running = getRunningFactorioProcesses()
+    const outputUpdated = modifiedAfter(sentinelPath, previousModifiedAt)
+
+    if (running.length === 0 && outputUpdated) return
+    await delay(1000)
+  }
+
+  throw new Error(`Timed out waiting for Factorio to finish ${option} and update ${sentinelPath}.`)
+}
+
 if (process.platform !== 'win32') {
   throw new Error('This script searches for the Windows Factorio executable and can only run on Windows.');
 }
 
-const executable = findFactorioExecutable();
-console.log(`Running Factorio data dump with: ${executable}`);
-
-const result = spawnSync(executable, ['--dump-data'], {
-  cwd: path.dirname(executable),
-  stdio: 'inherit',
-  windowsHide: true,
-});
-
-if (result.error) {
-  throw result.error;
+if (!process.env.APPDATA) {
+  throw new Error('The current user AppData folder could not be determined.');
 }
 
-if (result.status !== 0) {
-  process.exitCode = result.status ?? 1;
+const executable = findFactorioExecutable();
+const running = getRunningFactorioProcesses()
+if (running.length > 0) {
+  throw new Error('Close Factorio before exporting data; the game locks its user data while running.')
+}
+
+const outputPath = path.join(process.env.APPDATA, 'Factorio', 'script-output')
+console.log(`Exporting Factorio data with: ${executable}`)
+await runDump(executable, '--dump-data', path.join(outputPath, 'data-raw-dump.json'))
+await runDump(executable, '--dump-icon-sprites', path.join(outputPath, 'item', 'iron-plate.png'))
+await runDump(executable, '--dump-prototype-locale', path.join(outputPath, 'item-locale.json'))
+
+const importResult = spawnSync(
+  process.execPath,
+  [path.join(projectRoot, 'src', 'BD', 'import-factorio-data.js')],
+  { cwd: projectRoot, stdio: 'inherit', windowsHide: true },
+)
+
+if (importResult.error) throw importResult.error
+if (importResult.status !== 0) {
+  throw new Error(`Factorio data import failed with status ${importResult.status}.`)
 }
