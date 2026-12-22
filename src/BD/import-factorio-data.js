@@ -163,6 +163,30 @@ function findIconNamespace(iconPath) {
   return iconPath?.match(/^__([^/]+)__\//)?.[1] || null
 }
 
+// Guarda o nome de cada protótipo em cada idioma do jogo (tabela nomes_locais)
+function importarNomesLocais(database, outputPath) {
+  const arquivo = path.join(outputPath, 'locales.json')
+  if (!existsSync(arquivo)) {
+    console.warn('locales.json não encontrado: rode npm run dump:factorio para gerar as traduções.')
+    return
+  }
+  const locales = readJson(arquivo, 'Factorio locales dump')
+  const insere = database.prepare('INSERT OR REPLACE INTO nomes_locais (locale, secao, nome, valor) VALUES (?, ?, ?, ?)')
+  database.exec('BEGIN')
+  database.exec('DELETE FROM nomes_locais')
+  let total = 0
+  for (const [locale, secoes] of Object.entries(locales)) {
+    for (const [secao, nomes] of Object.entries(secoes)) {
+      for (const [nome, valor] of Object.entries(nomes)) {
+        insere.run(locale, secao, nome, valor)
+        total++
+      }
+    }
+  }
+  database.exec('COMMIT')
+  console.log(`Nomes em ${Object.keys(locales).length} idiomas: ${total} registros.`)
+}
+
 function importFactorioData() {
   const userDataPath = getFactorioUserDataPath()
   const outputPath = getFactorioScriptOutputPath()
@@ -248,6 +272,7 @@ function importFactorioData() {
     }
 
     database.exec('COMMIT')
+    importarNomesLocais(database, outputPath)
   } catch (error) {
     database.exec('ROLLBACK')
     throw error

@@ -51,6 +51,14 @@ export function openDatabase() {
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS nomes_locais (
+      locale TEXT NOT NULL,
+      secao TEXT NOT NULL,
+      nome TEXT NOT NULL,
+      valor TEXT NOT NULL,
+      PRIMARY KEY (locale, secao, nome)
+    );
   `)
 
   return database

@@ -11,13 +11,30 @@
 .losango .ico{width:62px;height:62px;transform:rotate(-45deg)}
 #nome{text-align:center;font-size:26px;margin-bottom:12px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}dt{color:var(--fraco)}dd{margin:0;text-align:right;font-weight:600}
-#avisos{display:grid;gap:8px;margin-bottom:16px}
-.aviso{display:flex;gap:12px;align-items:center;background:#59451f;box-shadow:0 0 0 2px #1a191a,inset 5px 0 var(--amarelo);padding:9px 14px 9px 18px}
-.aviso.roxo{background:#4a2c66;box-shadow:0 0 0 2px #1a191a,inset 5px 0 #c48af5}
-.aviso.livre{background:#2d4a2f;box-shadow:0 0 0 2px #1a191a,inset 5px 0 var(--verde)}
-#tree{min-height:420px;display:grid;align-items:center}
+#tree{min-height:420px;max-height:calc(100vh - 220px);overflow:auto;display:grid;align-items:center}
+/* Listas longas rolam dentro da própria caixa, sem esticar a página */
+#usos,.filtro-lista{max-height:240px;overflow:auto}
+.filtro-lista{padding-right:8px}
+/* No computador a coluna lateral tem rolagem própria e não estica a página */
+@media(min-width:901px){.grade>aside{position:sticky;top:12px;max-height:calc(100vh - 112px);overflow:auto;padding:2px}}
+.filtro-botoes{display:flex;gap:8px;margin-bottom:8px}.filtro-botoes .botao{flex:1;min-height:36px}
+.filtro-maq{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px;line-height:1.2;cursor:pointer}
+.filtro-maq small{margin-left:auto;color:var(--fraco)}
+/* estilo.css deixa todo input com 100% de largura e 44px; a caixa de seleção precisa ser pequena */
+.filtro-maq input{flex:none;width:16px;height:16px;min-height:0;margin:0;padding:0;box-shadow:none}
 .pe{margin-top:10px}
-@media(max-width:900px){aside{display:contents}.usos{order:1;margin:0!important}}
+.planta{position:relative}
+.planta>svg{position:absolute;left:0;top:0;overflow:visible}
+.planta text{fill:#fff6e2;font-size:14px;font-weight:600;text-anchor:middle;paint-order:stroke;stroke:#2c2213;stroke-width:4px;stroke-linejoin:round}
+.no{position:absolute;height:64px;display:flex;align-items:center;gap:7px;padding:5px 6px;text-align:left;font:600 14px/1.1 "Titillium Web","Segoe UI",sans-serif;color:var(--tinta);text-decoration:none;background:var(--painel);box-shadow:inset 0 2px #6a686a,0 0 0 2px #1a191a,0 4px 6px #0007}
+a.no:hover{background:#7d541c}
+.no.final{box-shadow:inset 0 2px #6a686a,0 0 0 3px var(--laranja),0 4px 8px #0008}
+.no.maq{background:#3d3a36;box-shadow:inset 0 2px #55514c,0 0 0 2px #1a191a,0 4px 6px #0007}
+.no small{display:block;margin-top:3px;font-weight:400;font-size:12px;line-height:1.1;color:var(--fraco)}
+.no span{min-width:0}
+.linha-usado{display:flex;align-items:center;gap:8px;padding:5px 6px;border-bottom:1px solid #434143;color:var(--tinta);text-decoration:none}
+.linha-usado:hover{background:#4a3a20}
+#aviso-tree{background:#59451f;box-shadow:0 0 0 2px #1a191a,inset 5px 0 var(--amarelo);padding:9px 14px;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -35,50 +52,171 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}dt{color:va
       <div class="losango" id="losango"></div>
       <h1 id="nome"></h1>
       <div class="furo"><dl id="info"></dl></div>
-      <div class="tags" id="tags" style="margin-top:12px"></div>
     </section>
+    <section class="painel"><h2>Máquinas</h2><p class="nota">Escolha o modelo de cada máquina. A árvore usa o modelo escolhido nos tempos e velocidades.</p><div class="furo" id="filtros"></div></section>
     <section class="painel usos"><h2>Usado em</h2><div class="furo" id="usos"></div></section>
   </aside>
   <div>
-    <div id="avisos" aria-label="Avisos"></div>
+    <div id="avisos"></div>
     <section class="painel">
-      <h2 id="titulo-tree"></h2>
+      <h2 id="titulo-tree">Carregando…</h2>
       <div class="terreno" id="tree" tabindex="0" aria-label="Cadeia de produção"></div>
-      <p class="nota pe">Cada linha mostra a quantidade e o tempo de uma única máquina para fazer 1 unidade do produto final. Clique em um item para abrir a tree dele. Dados de exemplo.</p>
+      <p class="nota pe">Cada linha mostra a quantidade e o tempo de uma única máquina para fazer 1 unidade do produto final. Clique em um item para abrir a tree dele. Dados do banco do jogo.</p>
     </section>
   </div>
 </main>
 <script src="js/dados.js"></script>
 <script src="js/comum.js"></script>
+<script src="js/modelo-bd.js"></script>
 <script>
 {
-function abrir() {
-  const item = POR_ID[location.hash.slice(1)] || POR_ID['electronic-circuit'];
-  guardar('gf-recentes', [item.id, ...(ler('gf-recentes') || []).filter(x => x !== item.id)].slice(0, 6));
-  document.title = item.nome + ' | Tree de produção';
-  $('#losango').innerHTML = icone(item);
-  $('#nome').textContent = item.nome;
-  const p = PRODUTORES[item.maq];
-  $('#info').innerHTML = [
-    ['Tipo', TIPOS[item.tipo]], ['Feito em', p.nome], ['Ciclo', fmtTempo(item.tempo / p.vel)],
-    ['Rende', fmt(item.rende || 1) + ' por ciclo'], ['Uma máquina', fmt(60 / tempoUnidade(item)) + '/min'], ['Versão', item.dlc || 'Jogo base'],
-  ].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
-  $('#tags').innerHTML = item.tags.map(t => `<span class="tag">${t}</span>`).join('');
-  const usos = usadoEm(item.id);
-  $('#usos').innerHTML = usos.length ? usos.map(i => `<a class="linha" href="tree.html#${i.id}">${slot(i)}<span>${i.nome}</span>${seloDLC(i)}</a>`).join('') : '<p class="nota">Nenhuma receita do banco de exemplo usa este item.</p>';
+const L = 140, G = 80, H = 72, M = 16, PASSO = L + G;
+const alvo = $('#tree');
 
-  $('#titulo-tree').textContent = item.receita ? 'Da base até o produto' : 'Item de base, extraído direto do terreno';
-  const { nos } = desenharArvore($('#tree'), item.id);
-  $('#tree').scrollLeft = 0;
-
-  const unicos = [...new Set(nos.map(n => n.item))];
-  const dlc = unicos.filter(i => i.dlc);
-  const avisos = [];
-  if (dlc.length) avisos.push(`<div class="aviso roxo"><span class="dlc">DLC</span><span>Precisa de ${dlc[0].dlc}: ${dlc.map(i => i.nome).join(', ')}.</span></div>`);
-  unicos.filter(i => i.aviso).forEach(i => avisos.push(`<div class="aviso"><span><b>${i.nome}.</b> ${i.aviso}</span></div>`));
-  $('#avisos').innerHTML = avisos.join('') || '<div class="aviso livre">Sem avisos: tudo nesta cadeia está no jogo base.</div>';
+// Processo mais simples para produzir um item: extração primeiro, depois a primeira receita
+// Prefere extração; depois receitas com menos ingredientes que ainda não são produzidos por outra receita
+const bruto = nome => PROC.some(p => p.produz === nome && !p.receita);
+// Filtros da árvore: modelo por família (vazio = automático) e máquinas permitidas
+let filtroTier = ler('gf-arvore-filtro') || {};
+let desligadas = new Set(ler('gf-arvore-desligadas') || []);
+let atual = null;
+// Máquinas avançadas: entram no "Só básicas" para ver a árvore sem Forja, químicas, etc.
+const AVANCADAS = ['foundry', 'electromagnetic-plant', 'cryogenic-plant', 'biochamber', 'centrifuge', 'crusher',
+  'chemical-plant', 'oil-refinery', 'steel-furnace', 'assembling-machine-3', 'big-mining-drill'];
+const permitido = p => {
+  if (desligadas.has(p.maq)) return false;
+  const esc = filtroTier[familiaDe(p.maq)];
+  return !esc || esc === p.maq;
+};
+const modelosComReceita = () => Object.values(MAQ).filter(m => opcoes(m.chave).length);
+function desenharFiltros() {
+  const todas = modelosComReceita();
+  const familias = [...new Set(todas.map(m => familiaDe(m.chave)))].filter(f => membrosDe(f).filter(m => opcoes(m.chave).length).length > 1);
+  const modelos = familias.map(f => {
+    const opts = membrosDe(f).filter(m => opcoes(m.chave).length)
+      .map(m => `<option value="${m.chave}"${filtroTier[f] === m.chave ? ' selected' : ''}>${m.nome} (${fmt(m.vel)}×)</option>`).join('');
+    return `<label class="fb-rotulo" style="display:grid;gap:4px;margin:8px 0"><span>${FAMILIA_NOME[f]}</span><select data-familia="${f}"><option value="">Automático</option>${opts}</select></label>`;
+  }).join('');
+  const maquinas = todas.map(m => `<label class="filtro-maq"><input type="checkbox" data-maq="${m.chave}"${desligadas.has(m.chave) ? '' : ' checked'}> ${m.nome}${AVANCADAS.includes(m.chave) ? ' <small>avançada</small>' : ''}</label>`).join('');
+  $('#filtros').innerHTML = `${modelos}
+    <p class="fb-rotulo" style="margin:10px 0 4px">Máquinas usadas</p>
+    <div class="filtro-botoes"><button class="botao" type="button" data-so-basicas>Só básicas</button><button class="botao" type="button" data-todas>Todas</button></div>
+    <div class="filtro-lista">${maquinas}</div>`;
 }
-addEventListener('hashchange', () => { abrir(); scrollTo(0, 0); });
+function aplicarFiltros() {
+  guardar('gf-arvore-filtro', filtroTier);
+  guardar('gf-arvore-desligadas', [...desligadas]);
+  if (atual) mostrarProduto(atual); // a árvore recalcula e volta ao início
+}
+$('#filtros').addEventListener('change', e => {
+  const sel = e.target.closest('select[data-familia]');
+  if (sel) {
+    if (sel.value) filtroTier[sel.dataset.familia] = sel.value; else delete filtroTier[sel.dataset.familia];
+    return aplicarFiltros();
+  }
+  const cb = e.target.closest('input[data-maq]');
+  if (cb) { cb.checked ? desligadas.delete(cb.dataset.maq) : desligadas.add(cb.dataset.maq); aplicarFiltros(); }
+});
+$('#filtros').addEventListener('click', e => {
+  if (e.target.closest('[data-so-basicas]')) desligadas = new Set(modelosComReceita().map(m => m.chave).filter(c => AVANCADAS.includes(c)));
+  else if (e.target.closest('[data-todas]')) desligadas = new Set();
+  else return;
+  aplicarFiltros();
+});
+const melhor = nome => {
+  const ps = PROC.filter(p => p.produz === nome && permitido(p));
+  const peso = p => p.receita ? [1, Object.keys(p.receita).filter(i => !bruto(i)).length, Object.keys(p.receita).length] : [0, 0, 0];
+  return ps.reduce((a, b) => (!a || peso(b).join() < peso(a).join() ? b : a), null);
+};
+const segUnid = p => p.tempo / (MAQ[p.maq].vel * p.quantia); // segundos para 1 unidade numa máquina
+
+// Árvore a partir do produto: cada nó guarda quanto desse item é preciso por 1 unidade do produto final
+function montarTree(raiz) {
+  const nos = []; let folhas = 0, fundo = 0;
+  (function visitar(nome, qtd, prof, pai) {
+    const p = melhor(nome), no = { nome, p, qtd, prof, pai, filhos: [] };
+    nos.push(no); fundo = Math.max(fundo, prof);
+    if (p?.receita && prof < 14 && nos.length < 400) for (const e of entradas(p)) no.filhos.push(visitar(e.nome, qtd * e.q, prof + 1, no));
+    no.linha = no.filhos.length ? (no.filhos[0].linha + no.filhos.at(-1).linha) / 2 : folhas++;
+    return no;
+  })(raiz, 1, 0, null);
+  return { nos, folhas, fundo };
+}
+
+function desenharTree(raiz) {
+  const { nos, folhas, fundo } = montarTree(raiz);
+  const larg = 2 * M + PASSO * (2 * fundo + 1) + L, alt = Math.max(folhas * H, 120) + 2 * M;
+  const folga = (alt - 2 * M - folhas * H) / 2;
+  for (const n of nos) { n.x = M + PASSO + 2 * (fundo - n.prof) * PASSO; n.y = M + folga + n.linha * H + H / 2; }
+  const escala = Math.min(1, Math.max(0.6, (alvo.clientWidth - 2) / larg));
+  const entrada = n => (n.p ? n.x - PASSO : n.x); // onde um insumo entra no nó (na máquina, se houver)
+  const via = n => `M${n.x + L} ${n.y}H${entrada(n.pai) - 20}V${n.pai.y}H${entrada(n.pai)}`;
+  const ligados = nos.filter(n => n.pai);
+  const comMaquina = nos.filter(n => n.p);
+  const fluido = n => ITEM[n.nome]?.tipo === 'fluid';
+  alvo.innerHTML = `<div class="planta" style="width:${larg}px;height:${alt}px;zoom:${escala}">
+    <svg width="${larg}" height="${alt}" aria-hidden="true">
+      ${ligados.map(n => `<path class="leito ${fluido(n) ? 'cano' : ''}" d="${via(n)}"/>`).join('')}
+      ${comMaquina.map(n => `<path class="leito ${fluido(n) ? 'cano' : ''}" d="M${n.x - PASSO + L} ${n.y}H${n.x}"/>`).join('')}
+      ${ligados.map(n => `<path class="fluxo ${fluido(n) ? 'cano' : ''}" d="${via(n)}"/>`).join('')}
+      ${comMaquina.map(n => `<path class="fluxo ${fluido(n) ? 'cano' : ''}" d="M${n.x - PASSO + L} ${n.y}H${n.x}"/>`).join('')}
+      ${ligados.filter(n => n.p).map(n => `<text x="${(n.x + L + entrada(n.pai)) / 2}" y="${n.y - 12}">${fmt(n.qtd)}× · ${fmtTempo(n.qtd * segUnid(n.p))}</text>`).join('')}
+    </svg>
+    ${comMaquina.map(n => `<div class="no maq" title="${MAQ[n.p.maq].nome}" style="left:${n.x - PASSO}px;top:${n.y - 32}px;width:${L}px">${slotMaquina(MAQ[n.p.maq])}<span>${MAQ[n.p.maq].nome}<small>Velocidade ${fmt(MAQ[n.p.maq].vel)}×</small></span></div>`).join('')}
+    ${nos.map(n => `<a href="tree.html#${n.nome}" class="no ${n.prof ? '' : 'final'}" style="left:${n.x}px;top:${n.y - 32}px;width:${L}px">${slot(itemObj(n.nome))}<span>${nomeItem(n.nome)}</span></a>`).join('')}
+  </div>`;
+}
+
+function mostrarProduto(id) {
+  atual = id;
+  desenharFiltros();
+  const p = melhor(id);
+  const item = itemObj(id);
+  $('#nome').textContent = nomeItem(id);
+  document.title = nomeItem(id) + ' | Tree de produção';
+  $('#losango').innerHTML = icone(item);
+  if (!p) {
+    $('#info').innerHTML = '';
+    $('#titulo-tree').textContent = 'Nenhuma máquina produz este item no banco';
+    alvo.innerHTML = '';
+    $('#usos').innerHTML = '';
+    return;
+  }
+  const m = MAQ[p.maq];
+  $('#info').innerHTML = [
+    ['Tipo', m.extracao ? 'Extraído do terreno' : 'Fabricado'],
+    ['Feito em', m.nome],
+    ['Ciclo', fmtTempo(p.tempo / m.vel)],
+    ['Rende', fmt(p.quantia) + ' por ciclo'],
+    ['Uma máquina', fmt(porMin(p, m.vel)) + '/min'],
+  ].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('#titulo-tree').textContent = p.receita ? 'Da base até o produto' : 'Item de base, extraído direto do terreno';
+  desenharTree(id);
+  alvo.scrollLeft = 0; alvo.scrollTop = 0; // reajusta a visão ao trocar filtros
+
+  const usados = [...new Set(PROC.filter(q => q.receita && id in q.receita).map(q => q.produz))];
+  $('#usos').innerHTML = usados.length
+    ? usados.map(nome => `<a class="linha-usado" href="tree.html#${nome}">${slot(itemObj(nome))}<span>${nomeItem(nome)}</span></a>`).join('')
+    : '<p class="nota">Nenhuma receita do banco usa este item.</p>';
+}
+
+async function abrir() {
+  const id = location.hash.slice(1) || 'electronic-circuit';
+  try {
+    if (!PROC.length) await carregarBanco();
+  } catch {
+    $('#titulo-tree').textContent = 'Não consegui ler o banco';
+    $('#avisos').innerHTML = '<div id="aviso-tree">Rode <code>npm run api</code> e recarregue a página.</div>';
+    return;
+  }
+  if (!ITEM[id]) {
+    $('#titulo-tree').textContent = 'Item não encontrado no banco';
+    return;
+  }
+  mostrarProduto(id);
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', abrir);
 abrir();
 }
 </script>

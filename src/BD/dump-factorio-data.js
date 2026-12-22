@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { lerLocalesDoJogo } from './locale-files.js';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -160,6 +161,10 @@ console.log(`Exporting Factorio data with: ${executable}`)
 await runDump(executable, '--dump-data', path.join(outputPath, 'data-raw-dump.json'))
 await runDump(executable, '--dump-icon-sprites', path.join(outputPath, 'item', 'iron-plate.png'))
 await runDump(executable, '--dump-prototype-locale', path.join(outputPath, 'item-locale.json'))
+// Traduções de todos os idiomas que o jogo traz; o import usa o idioma pedido pelo site
+const instalacao = path.resolve(path.dirname(executable), '..', '..');
+writeFileSync(path.join(outputPath, 'locales.json'), JSON.stringify(lerLocalesDoJogo(instalacao)));
+console.log('Traduções exportadas de: ' + instalacao);
 
 const importResult = spawnSync(
   process.execPath,

@@ -7,25 +7,34 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="css/estilo.css">
 <style>
-.grade{grid-template-columns:300px minmax(0,1fr)}
+.grade{grid-template-columns:300px minmax(0,1fr);align-items:stretch}
+.pecas{display:flex;flex-direction:column;min-height:0;overflow:auto}
 .pecas h2{margin:4px 0 8px}.pecas h2:not(:first-child){margin-top:16px}
 .peca{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;cursor:grab;border-bottom:1px solid #434143;font-weight:600}
 .peca:hover,.peca:focus-visible{background:#4a3a20;outline:none}
 .peca small{display:block;font-weight:400;color:var(--fraco);font-size:12px}
-.cab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}.cab h2{margin:0}
-#aviso{background:#59451f;box-shadow:0 0 0 2px #1a191a,inset 5px 0 var(--amarelo);padding:8px 14px;margin-bottom:10px}
-.moldura{overflow:auto;max-height:76vh;box-shadow:inset 0 3px 6px #000a}
-.tela{position:relative;width:1600px;height:1000px}
-.tela>svg{position:absolute;left:0;top:0;width:1600px;height:1000px;overflow:visible;pointer-events:none}
-.tela path.hit{stroke:transparent;stroke-width:16;fill:none;pointer-events:stroke;cursor:pointer}
-.tela path.hit:hover{stroke:#e0554a66}
-.rotulo{fill:#fff6e2;font-size:13px;font-weight:600;text-anchor:middle;paint-order:stroke;stroke:#2c2213;stroke-width:4px;stroke-linejoin:round}
-.fb-vazio{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);color:var(--fraco);font-size:18px;text-align:center;pointer-events:none;margin:0}
+.area{display:flex;flex-direction:column;min-height:0;padding:12px}
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.barra h2{margin:0;font-size:22px;margin-right:auto}
+.barra .botao{min-height:38px}
+.diag-btn[aria-expanded=true]{background:#59451f}
+.vista{position:relative;flex:1;min-height:480px;overflow:hidden;cursor:grab;touch-action:none;background:#2b2520;box-shadow:inset 0 3px 6px #000a}
+.vista.arrastando{cursor:grabbing}
+.mundo{position:absolute;left:0;top:0;width:4000px;height:3000px;transform-origin:0 0}
+.mundo>svg{position:absolute;left:0;top:0;width:4000px;height:3000px;overflow:visible;pointer-events:none}
+.mundo path.hit{stroke:transparent;stroke-width:16;fill:none;pointer-events:stroke;cursor:pointer}
+.mundo path.hit:hover{stroke:#e0554a66}
+.rotulo{fill:#fff6e2;font-size:13px;font-weight:600;text-anchor:middle;paint-order:stroke;stroke:#2c2213;stroke-width:4px;stroke-linejoin:round;pointer-events:auto;cursor:pointer}
+.rotulo:hover{fill:#ffd27a}
+.fb-vazio{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);color:var(--fraco);font-size:18px;text-align:center;pointer-events:none;margin:0}
 .fb-no{position:absolute;width:230px;background:var(--painel);box-shadow:inset 0 2px #6a686a,0 0 0 2px #1a191a,0 4px 6px #0007;padding:8px 10px 10px;display:grid;gap:6px;cursor:grab;user-select:none;touch-action:none}
 .fb-no.ok{box-shadow:inset 0 2px #6a686a,0 0 0 3px var(--verde),0 4px 6px #0007}
 .fb-no.falta{box-shadow:inset 0 2px #6a686a,0 0 0 3px var(--amarelo),0 4px 6px #0007}
 .fb-no.parado{box-shadow:inset 0 2px #6a686a,0 0 0 3px var(--vermelho),0 4px 6px #0007}
 .fb-no.ligando{outline:3px dashed var(--laranja);outline-offset:4px}
+.fb-no.sobra{outline:3px solid #c48af5;outline-offset:4px}
+.fb-no.destaque{animation:pisca .6s 4 alternate}
+@keyframes pisca{from{outline:4px solid #ffd27a;outline-offset:8px}to{outline:4px solid transparent;outline-offset:8px}}
 .fb-cab{display:flex;align-items:center;gap:8px;min-height:40px}
 .fb-cab b{flex:1;font-size:15px;line-height:1.1}
 .fb-x{all:unset;cursor:pointer;color:var(--fraco);font-size:20px;padding:0 4px}.fb-x:hover{color:var(--vermelho)}
@@ -39,19 +48,26 @@
 .fb-porta.entrada{left:-10px}.fb-porta.saida{right:-10px;background:var(--laranja)}
 .fb-porta:hover{transform:scale(1.25)}
 .sobra-l{fill:none;stroke:#c48af5;stroke-width:6;stroke-dasharray:5 11}
-.fb-no.sobra{outline:3px solid #c48af5;outline-offset:4px}
 .sobra-t{color:#c48af5}
-.diag{margin-bottom:12px}.diag h3{margin:0 0 6px;font-size:16px}
-.diag ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
-.diag li{padding:6px 12px;border-left:5px solid var(--fraco);background:#2a2829;font-size:14px;line-height:1.3}
-.diag li.d-falta{border-color:var(--amarelo)}
-.diag li.d-sobra{border-color:#c48af5}
-.diag li.d-semdestino{border-color:var(--laranja)}
-.diag li.d-ciclo{border-color:var(--vermelho)}
-.diag li.d-ok{border-color:var(--verde)}
-.diag li.d-resumo{background:none;border:0;padding:0;font-weight:600;color:var(--titulo)}
-.diag li.d-vazio{background:none;border:0;padding:0;color:var(--fraco)}
-@media(max-width:900px){.grade{grid-template-columns:minmax(0,1fr)}.grade>div{order:-1}}
+/* Diagnóstico recolhível: barra no topo, lista flutuando sobre o canvas */
+.diag-painel{position:absolute;left:12px;top:12px;z-index:5;width:min(420px,calc(100% - 24px));max-height:55%;overflow:auto;background:#2a2829;box-shadow:0 0 0 2px #1a191a,0 6px 14px #000a;padding:10px}
+.diag-painel ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.diag-painel li{padding:6px 10px;border-left:5px solid var(--fraco);background:#353335;font-size:14px;line-height:1.3}
+.diag-painel li[data-no]{cursor:pointer}
+.diag-painel li[data-no]:hover,.diag-painel li[data-no]:focus-visible{background:#4a3a20;outline:none}
+.diag-painel li.d-falta{border-color:var(--amarelo)}
+.diag-painel li.d-sobra{border-color:#c48af5}
+.diag-painel li.d-semdestino{border-color:var(--laranja)}
+.diag-painel li.d-ciclo{border-color:var(--vermelho)}
+.diag-painel li.d-ok,.diag-painel li.d-vazio{border-color:var(--verde);background:none}
+/* Ajuda: some depois de lida; o "?" reabre */
+.ajuda{position:absolute;left:12px;bottom:12px;z-index:5;max-width:420px;background:#2a2829;box-shadow:0 0 0 2px #1a191a,0 6px 14px #000a;padding:12px 14px;font-size:14px;line-height:1.4}
+.ajuda p{margin:0 0 8px}
+.meta-campo{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--fraco)}
+.meta-campo input{width:110px;min-height:38px}
+.ajuda .botao{min-height:34px}
+#aviso{position:absolute;right:12px;top:12px;z-index:6;max-width:360px;background:#59451f;box-shadow:0 0 0 2px #1a191a,inset 5px 0 var(--amarelo);padding:8px 14px}
+@media(max-width:900px){.grade{grid-template-columns:minmax(0,1fr);height:auto!important}.grade>div{order:-1}.vista{min-height:70vh}.pecas{max-height:none}}
 </style>
 </head>
 <body>
@@ -63,43 +79,53 @@
     <div id="resultados" hidden></div>
   </div>
 </header>
-<main class="grade">
+<main class="grade" id="grade">
   <aside class="painel pecas" id="pecas">
     <h2>Minérios</h2>
     <div id="minerios"></div>
     <h2>Máquinas</h2>
     <div id="maquinas"></div>
-    <p class="nota" style="margin-top:12px">Clique numa peça para colocá-la no canvas, ou arraste-a até ele.</p>
   </aside>
-  <section class="painel">
-    <div class="cab">
+  <section class="painel area">
+    <div class="barra">
       <h2>Sua fábrica</h2>
+      <button class="botao diag-btn" id="diag-btn" type="button" aria-expanded="false" aria-controls="diag-painel">Diagnóstico</button>
+      <label class="meta-campo">Meta/min
+        <input id="meta" type="number" min="1" max="99999" inputmode="numeric">
+      </label>
+      <button class="botao verde" id="auto" type="button" title="Define quantas máquinas cada etapa precisa para atingir a meta no produto final">Auto-ajustar</button>
+      <button class="botao" id="ajustar" type="button">Ajustar à tela</button>
+      <button class="botao" id="ajuda-btn" type="button" aria-label="Ajuda" title="Ajuda">?</button>
       <button class="botao" id="limpar" type="button">Limpar tudo</button>
     </div>
-    <p class="nota" id="dica">Só a perfuratriz escolhe o minério. As demais máquinas processam o que chega pelas ligações. Quando o material couber em mais de um produto, escolha um. Para ligar: clique na saída laranja e depois na entrada branca. Esc cancela.</p>
-    <section class="diag" aria-live="polite">
-      <h3>Diagnóstico</h3>
-      <ul id="diag"></ul>
-    </section>
-    <div id="aviso" role="status" hidden></div>
-    <div class="moldura">
-      <div class="terreno tela" id="tela">
+    <div class="vista" id="vista">
+      <div class="mundo terreno" id="tela">
         <svg id="ligacoes" aria-hidden="true"></svg>
-        <p class="fb-vazio" id="vazio">Sua fábrica está vazia.<br>Arraste minérios e máquinas para cá.</p>
       </div>
+      <p class="fb-vazio" id="vazio">Carregando o banco de dados…</p>
+      <section class="diag-painel" id="diag-painel" hidden aria-live="polite">
+        <ul id="diag"></ul>
+      </section>
+      <div class="ajuda" id="ajuda" hidden>
+        <p>Só a perfuratriz escolhe o minério. As demais máquinas processam o que chega pelas ligações. Quando o material couber em mais de um produto, escolha um.</p>
+        <p>Para ligar: clique na saída laranja e depois na entrada branca. Esc cancela. Arraste o fundo para mover e use a roda do mouse para dar zoom.</p>
+        <button class="botao" id="ajuda-ok" type="button">Entendi</button>
+      </div>
+      <div id="aviso" role="status" hidden></div>
     </div>
   </section>
 </main>
 <script src="js/dados.js"></script>
 <script src="js/comum.js"></script>
+<script src="js/modelo-bd.js"></script>
 <script>
 {
-const W = 230, PY = 28, CHAVE = 'gf-fabrica-mapa', LARG = 1600, ALT = 1000;
-const tela = $('#tela'), svg = $('#ligacoes');
+const W = 230, PY = 28, CHAVE = 'gf-fabrica-mapa', MUNDO_W = 4000, MUNDO_H = 3000, AJUDA = 'gf-ajuda-ok';
+const tela = $('#tela'), svg = $('#ligacoes'), vista = $('#vista');
+
 const fab = ler(CHAVE) || { nos: [], ligacoes: [] };
-fab.nos.forEach(n => { n.escolha ??= n.receita ?? null; delete n.receita; }); // formato antigo
-let seq = fab.nos.reduce((m, n) => Math.max(m, n.id), 0);
-let ligando = null;
+let seq = 0, ligando = null;
+let V = { s: 1, x: 20, y: 20 }; // visão: zoom e deslocamento do mundo
 
 const salvar = () => guardar(CHAVE, fab);
 let timerAviso;
@@ -109,22 +135,9 @@ function aviso(texto) {
   clearTimeout(timerAviso);
   if (texto) timerAviso = setTimeout(() => { a.hidden = true; }, 3500);
 }
+function aplicarVista() { tela.style.transform = `translate(${V.x}px,${V.y}px) scale(${V.s})`; }
 
-// Receitas que a máquina executa (minérios para perfuratrizes, produtos para as demais)
-const opcoes = chave => ITENS.filter(i => i.maq === chave && (i.tipo === 'minerio' || i.receita));
-// Ingredientes de 1 unidade do produto (já descontando o rendimento)
-const entradas = item => item.receita ? Object.entries(item.receita).map(([id, q]) => ({ item: POR_ID[id], q: q / (item.rende || 1) })) : [];
 const nodeId = id => fab.nos.find(n => n.id === id);
-// Máquina de extração: suas receitas não têm ingredientes, então o minério é escolhido pelo jogador
-const ehFonte = chave => opcoes(chave).length > 0 && opcoes(chave).every(i => !entradas(i).length);
-// Produtos que a máquina pode fazer com o material que chega (completos primeiro)
-function candidatos(chave, chegando) {
-  const tocam = opcoes(chave).filter(i => entradas(i).length && entradas(i).some(e => chegando.has(e.item.id)));
-  const completos = tocam.filter(i => entradas(i).every(e => chegando.has(e.item.id)));
-  return completos.length ? completos : tocam;
-}
-const aceita = (item, chave) => opcoes(chave).some(i => entradas(i).some(e => e.item.id === item.id));
-const capacidade = (item, n) => n.qtd * 60 / tempoUnidade(item);
 
 function alcanca(de, ate) { // há caminho de "de" até "ate"? (evita ciclos)
   const visto = new Set(), pilha = [de];
@@ -153,32 +166,37 @@ function calcular() {
     const n = nodeId(id), chegadas = fab.ligacoes.filter(l => l.para === id && prod[l.de]);
     if (ehFonte(n.chave)) {
       const ops = opcoes(n.chave);
-      const item = ops.find(i => i.id === n.escolha) || ops[0];
-      n.escolha = item.id;
-      prod[id] = item;
-      saida[id] = capacidade(item, n);
-      info[id] = { texto: `Extrai ${fmt(saida[id])}/min de ${item.nome}.`, estado: 'ok', cands: null };
+      const p = ops.find(p => p.id === n.escolha) || ops[0];
+      n.escolha = p.id;
+      prod[id] = p;
+      saida[id] = capacidade(p, n);
+      info[id] = { texto: `Extrai ${fmt(saida[id])}/min de ${nomeItem(p.produz)}.`, estado: 'ok', cands: null };
       continue;
     }
-    const chegando = new Set(chegadas.map(l => prod[l.de].id));
-    const cands = candidatos(n.chave, chegando);
-    const item = cands.find(i => i.id === n.escolha) || cands[0] || null;
-    if (item) n.escolha = item.id;
-    if (!item) { saida[id] = 0; info[id] = { texto: 'Aguardando material.', estado: 'parado', cands }; continue; }
-    prod[id] = item;
-    const cap = capacidade(item, n);
+    const chegando = new Set(chegadas.map(l => prod[l.de].produz));
+    let cands = candidatos(n.chave, chegando);
+    if (!cands.length && chegando.size) {
+      // Máquina esperta: se o modelo atual não faz nada com este material, usa o mais lento da família que faz
+      const sub = membrosDe(familiaDe(n.chave)).find(m => m.chave !== n.chave && candidatos(m.chave, chegando).length);
+      if (sub) { n.chave = sub.chave; n.escolha = null; cands = candidatos(n.chave, chegando); }
+    }
+    const p = cands.find(p => p.id === n.escolha) || cands[0] || null;
+    if (p) n.escolha = p.id;
+    if (!p) { saida[id] = 0; info[id] = { texto: 'Aguardando material.', estado: 'parado', cands }; continue; }
+    prod[id] = p;
+    const cap = capacidade(p, n);
     let r = cap, ruim = null, texto;
     if (!chegadas.length) { r = 0; texto = 'Sem entrada ligada.'; }
     else {
       let menor = Infinity, recebidoMenor = 0, precisaMenor = 0;
-      for (const e of entradas(item)) {
-        const recebido = chegadas.filter(l => prod[l.de].id === e.item.id).reduce((s, l) => s + saida[l.de] / grau[l.de], 0);
-        if (recebido / e.q < menor) { menor = recebido / e.q; ruim = e.item; recebidoMenor = recebido; precisaMenor = e.q * cap; }
+      for (const e of entradas(p)) {
+        const recebido = chegadas.filter(l => prod[l.de].produz === e.nome).reduce((s, l) => s + saida[l.de] / grau[l.de], 0);
+        if (recebido / e.q < menor) { menor = recebido / e.q; ruim = e.nome; recebidoMenor = recebido; precisaMenor = e.q * cap; }
       }
       r = Math.min(cap, menor);
-      if (r <= 1e-9) texto = `Sem ${ruim.nome} chegando.`;
-      else if (r < cap * 0.999) texto = `Limitado por ${ruim.nome}: chega ${fmt(recebidoMenor)}/min, precisa ${fmt(precisaMenor)}/min.`;
-      else texto = `Produz ${fmt(r)}/min de ${item.nome}.`;
+      if (r <= 1e-9) texto = `Sem ${nomeItem(ruim)} chegando.`;
+      else if (r < cap * 0.999) texto = `Limitado por ${nomeItem(ruim)}: chega ${fmt(recebidoMenor)}/min, precisa ${fmt(precisaMenor)}/min.`;
+      else texto = `Produz ${fmt(r)}/min de ${nomeItem(p.produz)}.`;
     }
     saida[id] = r;
     info[id] = { texto, estado: r <= 1e-9 ? 'parado' : r < cap * 0.999 ? 'falta' : 'ok', cands };
@@ -188,10 +206,10 @@ function calcular() {
   // Quanto de cada ligação a máquina de destino realmente usa (fração 0 a 1 do fluxo que chega)
   const uso = {};
   for (const l of fab.ligacoes) {
-    const B = l.para, itemB = prod[B], X = prod[l.de], chave = `${l.de}>${B}`;
-    const e = itemB && X && entradas(itemB).find(e => e.item.id === X.id);
+    const B = l.para, pB = prod[B], X = prod[l.de], chave = `${l.de}>${B}`;
+    const e = pB && X && entradas(pB).find(e => e.nome === X.produz);
     if (!e) { uso[chave] = 0; continue; }
-    const chegaX = fab.ligacoes.filter(k => k.para === B && prod[k.de] && prod[k.de].id === X.id)
+    const chegaX = fab.ligacoes.filter(k => k.para === B && prod[k.de] && prod[k.de].produz === X.produz)
       .reduce((s, k) => s + saida[k.de] / grau[k.de], 0);
     uso[chave] = chegaX > 1e-9 ? Math.min(1, saida[B] * e.q / chegaX) : 0;
   }
@@ -204,23 +222,24 @@ function calcular() {
     if (sobra[s.id] > 1e-6) saem.forEach(l => { sobraL[`${l.de}>${l.para}`] = true; });
     info[s.id].sobra = sobra[s.id];
   }
+  // Cada diagnóstico guarda o nó a que se refere, para o painel levar até ele
   for (const n of fab.nos) {
-    const nome = PRODUTORES[n.chave].nome, item = prod[n.id];
-    if (info[n.id].texto === 'Ligação em ciclo.') { diag.push({ tipo: 'ciclo', texto: `<b>${nome}</b> faz parte de um ciclo de ligações.` }); continue; }
+    const nome = MAQ[n.chave].nome, p = prod[n.id];
+    if (info[n.id].texto === 'Ligação em ciclo.') { diag.push({ id: n.id, tipo: 'ciclo', texto: `<b>${nome}</b> faz parte de um ciclo de ligações.` }); continue; }
     if (!ehFonte(n.chave)) {
-      if (!item) diag.push({ tipo: 'falta', texto: `<b>${nome}</b> está sem material: nada chega.` });
-      else for (const e of entradas(item)) {
-        const chega = fab.ligacoes.filter(k => k.para === n.id && prod[k.de] && prod[k.de].id === e.item.id)
+      if (!p) diag.push({ id: n.id, tipo: 'falta', texto: `<b>${nome}</b> está sem material: nada chega.` });
+      else for (const e of entradas(p)) {
+        const chega = fab.ligacoes.filter(k => k.para === n.id && prod[k.de] && prod[k.de].produz === e.nome)
           .reduce((s, k) => s + saida[k.de] / grau[k.de], 0);
-        const precisa = e.q * capacidade(item, n);
-        if (chega < precisa * 0.999) diag.push({ tipo: 'falta', texto: `<b>${nome}</b> faz ${item.nome}: falta ${e.item.nome} (chega ${fmt(chega)}/min, precisa ${fmt(precisa)}/min).` });
+        const precisa = e.q * capacidade(p, n);
+        if (chega < precisa * 0.999) diag.push({ id: n.id, tipo: 'falta', texto: `<b>${nome}</b> faz ${nomeItem(p.produz)}: falta ${nomeItem(e.nome)} (chega ${fmt(chega)}/min, precisa ${fmt(precisa)}/min).` });
       }
     }
-    if (sobra[n.id] > 1e-6 && prod[n.id]) {
+    if (sobra[n.id] > 1e-6 && p) {
       const sob = fmt(sobra[n.id]);
       diag.push(grau[n.id]
-        ? { tipo: 'sobra', texto: `<b>${nome}</b>: sobram ${sob}/min de ${item.nome} sem uso.` }
-        : { tipo: 'semdestino', texto: `<b>${nome}</b>: ${item.nome} sai a ${sob}/min e não tem destino (se for o produto final, ele fica aqui).` });
+        ? { id: n.id, tipo: 'sobra', texto: `<b>${nome}</b>: sobram ${sob}/min de ${nomeItem(p.produz)} sem uso.` }
+        : { id: n.id, tipo: 'semdestino', texto: `<b>${nome}</b>: ${nomeItem(p.produz)} sai a ${sob}/min e não tem destino (se for o produto final, ele fica aqui).` });
     }
   }
   return { prod, saida, info, grau, diag, sobraL };
@@ -229,7 +248,7 @@ function calcular() {
 // Remove ligações que deixaram de fazer sentido depois de uma mudança upstream
 function podar(c) {
   const antes = fab.ligacoes.length;
-  fab.ligacoes = fab.ligacoes.filter(l => c.prod[l.de] && aceita(c.prod[l.de], nodeId(l.para).chave));
+  fab.ligacoes = fab.ligacoes.filter(l => c.prod[l.de] && aceita(c.prod[l.de].produz, nodeId(l.para).chave));
   return fab.ligacoes.length !== antes;
 }
 
@@ -238,24 +257,29 @@ function desenharLigacoes(c) {
     const a = nodeId(l.de), b = nodeId(l.para);
     const x1 = a.x + W, y1 = a.y + PY, x2 = b.x, y2 = b.y + PY;
     const d = `M${x1} ${y1}C${x1 + 80} ${y1} ${x2 - 80} ${y2} ${x2} ${y2}`;
-    const fl = c.saida[l.de] / c.grau[l.de], item = c.prod[l.de];
-    const rotulo = item ? `<text class="rotulo" x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 10}">${item.nome} · ${fmt(fl)}/min</text>` : '';
+    const fl = c.saida[l.de] / c.grau[l.de], p = c.prod[l.de];
+    // Rótulo: ícone do produto + taxa; clicar abre a tree do produto em outra aba
+    let rotulo = '';
+    if (p) {
+      const tipo = ITEM[p.produz]?.tipo === 'fluid' ? 'fluid' : 'item';
+      const texto = `${fmt(fl)}/min`, meio = (x1 + x2) / 2, base = (y1 + y2) / 2 - 10;
+      const largura = 22 + texto.length * 7.5, x0 = meio - largura / 2;
+      rotulo = `<a href="tree.html#${p.produz}" target="_blank" rel="noopener"><title>Ver a tree de ${nomeItem(p.produz)}</title>` +
+        `<image href="/api/icons/${tipo}/${p.produz}" x="${x0}" y="${base - 15}" width="18" height="18"/>` +
+        `<text class="rotulo" x="${x0 + 22}" y="${base}" style="text-anchor:start">${texto}</text></a>`;
+    }
     const cls = c.sobraL[`${l.de}>${l.para}`] ? 'sobra-l' : fl > 1e-9 ? 'fluxo' : 'leito';
     return `<path class="hit" data-link="${l.de}>${l.para}" d="${d}"/><path class="${cls}" d="${d}"/>${rotulo}`;
   }).join('');
 }
 
+const opcaoHTML = (p, sel) => `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${p.receita ? `${nomeItem(p.produz)} (${p.rotulo})` : nomeItem(p.produz)}</option>`;
 function htmlNo(n, info) {
-  const p = PRODUTORES[n.chave], fonte = ehFonte(n.chave);
+  const m = MAQ[n.chave], fonte = ehFonte(n.chave);
   let escolha = '';
-  if (fonte) {
-    const ops = opcoes(n.chave).map(i => `<option value="${i.id}"${i.id === n.escolha ? ' selected' : ''}>${i.nome}</option>`).join('');
-    escolha = `<label class="fb-rotulo">Minério<select data-escolha aria-label="Minério perfurado">${ops}</select></label>`;
-  } else if (info.cands && info.cands.length > 1) {
-    const ops = info.cands.map(i => `<option value="${i.id}"${i.id === n.escolha ? ' selected' : ''}>${i.nome}</option>`).join('');
-    escolha = `<label class="fb-rotulo">Produto<select data-escolha aria-label="Produto desta máquina">${ops}</select></label>`;
-  }
-  return `<div class="fb-cab">${slotMaquina(p)}<b>${p.nome}</b><button class="fb-x" type="button" data-remover aria-label="Remover ${p.nome}">×</button></div>
+  if (fonte) escolha = `<label class="fb-rotulo">Minério<select data-escolha aria-label="Minério perfurado">${opcoes(n.chave).map(p => opcaoHTML(p, n.escolha)).join('')}</select></label>`;
+  else if (info.cands && info.cands.length > 1) escolha = `<label class="fb-rotulo">Produto<select data-escolha aria-label="Produto desta máquina">${info.cands.map(p => opcaoHTML(p, n.escolha)).join('')}</select></label>`;
+  return `<div class="fb-cab">${slotMaquina(m)}<b>${m.nome}</b><button class="fb-x" type="button" data-remover aria-label="Remover ${m.nome}">×</button></div>
     ${escolha}
     <div class="fb-linha"><span>Máquinas</span><span class="passo"><button class="botao" type="button" data-menos aria-label="Uma máquina a menos">−</button><output>${n.qtd}</output><button class="botao" type="button" data-mais aria-label="Uma máquina a mais">+</button></span></div>
     <p class="fb-estado">${info.texto}${info.sobra > 1e-6 ? `<br><b class="sobra-t">Sobra ${fmt(info.sobra)}/min.</b>` : ''}</p>
@@ -276,16 +300,19 @@ function renderizar(c) {
   $('#vazio').hidden = fab.nos.length > 0;
 }
 
-// Recalcula até não sobrar ligação inválida (uma poda pode mudar o produto de outras máquinas)
+// Botão recolhível mostra o resumo; a lista (ao abrir) leva ao nó ao clicar
 function renderDiag(c) {
-  const ul = $('#diag');
-  if (!fab.nos.length) { ul.innerHTML = '<li class="d-vazio">Coloque peças na fábrica para ver o diagnóstico.</li>'; return; }
-  if (!c.diag.length) { ul.innerHTML = '<li class="d-ok">Sem faltas nem sobras: tudo que está ligado tem material suficiente e nada sobra.</li>'; return; }
   const faltas = c.diag.filter(d => d.tipo === 'falta').length, sobras = c.diag.length - faltas;
-  ul.innerHTML = `<li class="d-resumo">${faltas} falta${faltas === 1 ? '' : 's'} · ${sobras} sobra${sobras === 1 ? '' : 's'}</li>` +
-    c.diag.map(d => `<li class="d-${d.tipo}">${d.texto}</li>`).join('');
+  $('#diag-btn').textContent = !fab.nos.length ? 'Diagnóstico'
+    : !c.diag.length ? 'Sem faltas nem sobras'
+    : `${faltas} falta${faltas === 1 ? '' : 's'} · ${sobras} sobra${sobras === 1 ? '' : 's'}`;
+  const ul = $('#diag');
+  if (!fab.nos.length) ul.innerHTML = '<li class="d-vazio">Coloque peças na fábrica para ver o diagnóstico.</li>';
+  else if (!c.diag.length) ul.innerHTML = '<li class="d-ok">Tudo que está ligado tem material suficiente e nada sobra.</li>';
+  else ul.innerHTML = c.diag.map(d => `<li class="d-${d.tipo}" data-no="${d.id}" tabindex="0" title="Ir até a peça">${d.texto}</li>`).join('');
 }
 
+// Recalcula até não sobrar ligação inválida (uma poda pode mudar o produto de outras máquinas)
 function atualizar() {
   let c = calcular();
   for (let i = 0; i < 20 && podar(c); i++) c = calcular();
@@ -295,55 +322,120 @@ function atualizar() {
   salvar();
 }
 
+// Leva a visão até o nó e pisca nele
+function destacar(id) {
+  const n = nodeId(id); if (!n) return;
+  V.x = vista.clientWidth / 2 - (n.x + W / 2) * V.s;
+  V.y = vista.clientHeight / 2 - (n.y + 80) * V.s;
+  aplicarVista();
+  const el = tela.querySelector(`.fb-no[data-id="${id}"]`);
+  if (!el) return;
+  el.classList.remove('destaque'); void el.offsetWidth; el.classList.add('destaque');
+  setTimeout(() => el.classList.remove('destaque'), 2600);
+}
+
+// Enquadra todas as peças na área visível
+function ajustar() {
+  if (!fab.nos.length) { V = { s: 1, x: 20, y: 20 }; return aplicarVista(); }
+  const minX = Math.min(...fab.nos.map(n => n.x)), maxX = Math.max(...fab.nos.map(n => n.x)) + W;
+  const minY = Math.min(...fab.nos.map(n => n.y)), maxY = Math.max(...fab.nos.map(n => n.y)) + 170;
+  const vw = vista.clientWidth, vh = vista.clientHeight;
+  const s = Math.min(1.2, Math.max(0.4, Math.min((vw - 60) / (maxX - minX), (vh - 60) / (maxY - minY))));
+  V = { s, x: (vw - (maxX - minX) * s) / 2 - minX * s, y: (vh - (maxY - minY) * s) / 2 - minY * s };
+  aplicarVista();
+}
+
 function criar(chave, escolha, x, y) {
-  fab.nos.push({ id: ++seq, chave, escolha, qtd: 1, x: Math.max(0, x), y: Math.max(0, y) });
+  fab.nos.push({ id: ++seq, chave, escolha, qtd: 1, x: clampX(x), y: clampY(y) });
   atualizar();
 }
+const clampX = x => Math.max(0, Math.min(MUNDO_W - W, x));
+const clampY = y => Math.max(0, Math.min(MUNDO_H - 170, y));
 function criarMaquina(chave, x, y) {
-  if (ehFonte(chave)) return criar(chave, opcoes(chave)[0].id, x, y);
-  criar(chave, null, x, y);
+  if (!opcoes(chave).length) return aviso('Esta máquina não tem receitas no banco.');
+  criar(chave, ehFonte(chave) ? opcoes(chave)[0].id : null, x, y);
 }
-// Posição de uma peça nova: em grade, sem sair da tela
+// Perfuratriz que extrai um recurso: a primeira máquina de extração compatível
+function criarRecurso(r, x, y) {
+  const m = Object.values(MAQ).find(m => m.extracao && m.categorias.includes(r.categoria));
+  if (!m) return aviso(`Nenhuma máquina extrai ${nomeItem(r.nome)}.`);
+  const p = opcoes(m.chave).find(p => p.origem === r.nome);
+  criar(m.chave, p?.id, x, y);
+}
+// Peça nova: no centro da área visível, deslocada para não empilhar
 function posicaoNova() {
   const k = fab.nos.length;
-  return [30 + (k % 4) * (W + 40), 30 + Math.floor(k / 4) % 4 * 180];
+  const cx = (vista.clientWidth / 2 - V.x) / V.s - W / 2, cy = (vista.clientHeight / 2 - V.y) / V.s - 80;
+  return [cx + (k % 4) * 30, cy + (k % 3) * 40];
+}
+// Coordenadas do mundo a partir de um ponto da tela (considera zoom e deslocamento)
+function paraMundo(clientX, clientY) {
+  const r = vista.getBoundingClientRect();
+  return [(clientX - r.left - V.x) / V.s, (clientY - r.top - V.y) / V.s];
 }
 
 function tentarLigar(de, para) {
   ligando = null;
   if (de === para) return aviso('Uma peça não pode alimentar a si mesma.');
-  const c = calcular(), a = nodeId(de), b = nodeId(para), item = c.prod[de];
-  if (!item) return aviso(`${PRODUTORES[a.chave].nome} ainda não tem material para entregar.`);
-  if (!aceita(item, b.chave)) return aviso(`${PRODUTORES[b.chave].nome} não processa ${item.nome}.`);
+  const c = calcular(), a = nodeId(de), b = nodeId(para), p = c.prod[de];
+  if (!p) return aviso(`${MAQ[a.chave].nome} ainda não tem material para entregar.`);
+  if (!aceita(p.produz, b.chave)) return aviso(`${MAQ[b.chave].nome} não processa ${nomeItem(p.produz)}.`);
   if (fab.ligacoes.some(l => l.de === de && l.para === para)) return aviso('Essa ligação já existe.');
   if (alcanca(para, de)) return aviso('Essa ligação criaria um ciclo.');
   fab.ligacoes.push({ de, para });
   atualizar();
 }
 
-// Palette: minérios e máquinas
-$('#minerios').innerHTML = ITENS.filter(i => i.tipo === 'minerio').map(i =>
-  `<button class="peca" type="button" draggable="true" data-ore="${i.id}">${slot(i)}<span>${i.nome}<small>${PRODUTORES[i.maq].nome}</small></span></button>`).join('');
-$('#maquinas').innerHTML = Object.entries(PRODUTORES).map(([k, p]) =>
-  `<button class="peca" type="button" draggable="true" data-maq="${k}">${slotMaquina(p)}<span>${p.nome}<small>Velocidade ${fmt(p.vel)}×</small></span></button>`).join('');
+// ---------- Palette (dados do banco) ----------
+const membrosPaleta = f => membrosDe(f).filter(m => opcoes(m.chave).length);
+// Modelo escolhido pelo jogador para a família (ou o mais lento, por padrão)
+function chaveDaFamilia(f) {
+  const mem = membrosPaleta(f), esc = fab.tier?.[f];
+  return mem.some(m => m.chave === esc) ? esc : mem[0].chave;
+}
+function montarPaleta() {
+  $('#minerios').innerHTML = RECURSOS.map(r => {
+    const maqs = Object.values(MAQ).filter(m => m.extracao && m.categorias.includes(r.categoria)).map(m => m.nome).join(', ');
+    return `<button class="peca" type="button" draggable="true" data-recurso="${r.nome}">${slot(itemObj(r.nome, 'minerio'))}<span>${nomeItem(r.nome)}<small>${maqs || 'sem máquina'}</small></span></button>`;
+  }).join('');
+  const familias = [...new Set(Object.values(MAQ).filter(m => opcoes(m.chave).length).map(m => familiaDe(m.chave)))];
+  $('#maquinas').innerHTML = familias.map(f => {
+    const mem = membrosPaleta(f), atual = MAQ[chaveDaFamilia(f)];
+    const opts = mem.map(m => `<option value="${m.chave}"${m.chave === atual.chave ? ' selected' : ''}>${m.nome} (${fmt(m.vel)}×)</option>`).join('');
+    const corpo = mem.length > 1
+      ? `<select data-tier aria-label="Modelo de ${FAMILIA_NOME[f] || atual.nome}">${opts}</select>`
+      : `<small>${atual.extracao ? 'Extração' : 'Fabricação'} · velocidade ${fmt(atual.vel)}×</small>`;
+    return `<div class="peca" draggable="true" data-familia="${f}">${slotMaquina(atual)}<span>${FAMILIA_NOME[f] || atual.nome}${corpo}</span></div>`;
+  }).join('');
+}
 
 $('#pecas').addEventListener('click', e => {
-  const b = e.target.closest('[data-ore],[data-maq]'); if (!b) return;
+  if (e.target.closest('select')) return;
+  const b = e.target.closest('[data-recurso],[data-familia]'); if (!b) return;
   const [x, y] = posicaoNova();
-  if (b.dataset.ore) { const ore = POR_ID[b.dataset.ore]; return criar(ore.maq, ore.id, x, y); }
-  criarMaquina(b.dataset.maq, x, y);
+  if (b.dataset.recurso) return criarRecurso(RECURSOS.find(r => r.nome === b.dataset.recurso), x, y);
+  criarMaquina(chaveDaFamilia(b.dataset.familia), x, y);
+});
+// Trocar o modelo de uma família: guarda a escolha e redesenha a paleta
+$('#pecas').addEventListener('change', e => {
+  const sel = e.target.closest('[data-tier]'); if (!sel) return;
+  const f = sel.closest('[data-familia]').dataset.familia;
+  fab.tier = { ...(fab.tier || {}), [f]: sel.value };
+  salvar();
+  montarPaleta();
 });
 $('#pecas').addEventListener('dragstart', e => {
-  const b = e.target.closest('[data-ore],[data-maq]'); if (!b) return;
-  e.dataTransfer.setData('text/plain', b.dataset.ore ? 'ore:' + b.dataset.ore : 'maq:' + b.dataset.maq);
+  if (e.target.closest('select')) return e.preventDefault();
+  const b = e.target.closest('[data-recurso],[data-familia]'); if (!b) return;
+  e.dataTransfer.setData('text/plain', b.dataset.recurso ? 'recurso:' + b.dataset.recurso : 'maq:' + chaveDaFamilia(b.dataset.familia));
 });
-tela.addEventListener('dragover', e => e.preventDefault());
-tela.addEventListener('drop', e => {
+vista.addEventListener('dragover', e => e.preventDefault());
+vista.addEventListener('drop', e => {
   e.preventDefault();
   const [tipo, valor] = (e.dataTransfer.getData('text/plain') || '').split(':');
-  const r = tela.getBoundingClientRect();
-  const x = Math.min(LARG - W, e.clientX - r.left - W / 2), y = Math.min(ALT - 160, e.clientY - r.top - 40);
-  if (tipo === 'ore') { const ore = POR_ID[valor]; if (ore) criar(ore.maq, ore.id, x, y); }
+  const [mx, my] = paraMundo(e.clientX, e.clientY);
+  const x = mx - W / 2, y = my - 40;
+  if (tipo === 'recurso') criarRecurso(RECURSOS.find(rc => rc.nome === valor), x, y);
   else if (tipo === 'maq') criarMaquina(valor, x, y);
 });
 
@@ -382,21 +474,60 @@ tela.addEventListener('change', e => {
   atualizar();
 });
 
-// Arrastar uma peça pelo cabeçalho
+// Arrastar uma peça pelo cabeçalho (o movimento é dividido pelo zoom)
 tela.addEventListener('pointerdown', e => {
   const el = e.target.closest('.fb-no');
   if (!el || e.target.closest('button,select')) return;
   const n = nodeId(+el.dataset.id), ox = n.x, oy = n.y, sx = e.clientX, sy = e.clientY;
   el.setPointerCapture(e.pointerId);
   const mover = ev => {
-    n.x = Math.max(0, Math.min(LARG - W, ox + ev.clientX - sx));
-    n.y = Math.max(0, Math.min(ALT - 160, oy + ev.clientY - sy));
+    n.x = clampX(ox + (ev.clientX - sx) / V.s);
+    n.y = clampY(oy + (ev.clientY - sy) / V.s);
     el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
     desenharLigacoes(calcular());
   };
   el.addEventListener('pointermove', mover);
   el.addEventListener('pointerup', () => { el.removeEventListener('pointermove', mover); salvar(); }, { once: true });
 });
+
+// Arrastar o fundo move a visão
+vista.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || e.target.closest('.fb-no,path.hit,.rotulo,a,button,select,label,.diag-painel,.ajuda,#aviso')) return;
+  const sx = e.clientX, sy = e.clientY, ox = V.x, oy = V.y;
+  vista.classList.add('arrastando');
+  vista.setPointerCapture(e.pointerId);
+  const mover = ev => { V.x = ox + ev.clientX - sx; V.y = oy + ev.clientY - sy; aplicarVista(); };
+  vista.addEventListener('pointermove', mover);
+  vista.addEventListener('pointerup', () => { vista.removeEventListener('pointermove', mover); vista.classList.remove('arrastando'); }, { once: true });
+});
+// Roda do mouse dá zoom no ponto do cursor
+vista.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = vista.getBoundingClientRect(), cx = e.clientX - r.left, cy = e.clientY - r.top;
+  const ns = Math.min(2, Math.max(0.4, V.s * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
+  V.x = cx - (cx - V.x) * (ns / V.s); V.y = cy - (cy - V.y) * (ns / V.s); V.s = ns;
+  aplicarVista();
+}, { passive: false });
+
+// Diagnóstico: abre/fecha; clicar numa linha leva ao nó
+$('#diag-btn').addEventListener('click', () => {
+  const p = $('#diag-painel'), abrir = p.hidden;
+  p.hidden = !abrir;
+  $('#diag-btn').setAttribute('aria-expanded', String(abrir));
+});
+$('#diag').addEventListener('click', e => {
+  const li = e.target.closest('li[data-no]'); if (li) destacar(+li.dataset.no);
+});
+$('#diag').addEventListener('keydown', e => {
+  const li = e.target.closest('li[data-no]');
+  if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); destacar(+li.dataset.no); }
+});
+
+// Ajuda: aparece na primeira vez; o "?" reabre
+function mostrarAjuda(visivel) { $('#ajuda').hidden = !visivel; }
+$('#ajuda-ok').addEventListener('click', () => { guardar(AJUDA, true); mostrarAjuda(false); });
+$('#ajuda-btn').addEventListener('click', () => mostrarAjuda($('#ajuda').hidden));
+$('#ajustar').addEventListener('click', ajustar);
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && ligando !== null) { ligando = null; atualizar(); }
@@ -408,7 +539,77 @@ $('#limpar').addEventListener('click', () => {
   atualizar();
 });
 
-atualizar();
+// Ordem de cálculo: fontes primeiro, depois quem recebe delas
+function ordemTopo() {
+  const pend = {};
+  fab.nos.forEach(n => { pend[n.id] = 0; });
+  fab.ligacoes.forEach(l => { pend[l.para]++; });
+  const fila = fab.nos.filter(n => !pend[n.id]).map(n => n.id), ordem = [];
+  while (fila.length) {
+    const id = fila.shift(); ordem.push(id);
+    fab.ligacoes.filter(l => l.de === id).forEach(l => { if (--pend[l.para] === 0) fila.push(l.para); });
+  }
+  return ordem;
+}
+
+// Auto-ajuste: a partir da meta do produto final, calcula o que cada etapa precisa
+// e define a quantidade de máquinas (de trás para frente, como um pedido que desce a cadeia).
+function autoAjustar() {
+  const c = calcular();
+  const finais = fab.nos.filter(n => !ehFonte(n.chave) && c.prod[n.id] && !fab.ligacoes.some(l => l.de === n.id));
+  if (!finais.length) return aviso('Ligue as máquinas até um produto final para auto-ajustar.');
+  const meta = Number($('#meta').value) > 0 ? Number($('#meta').value) : (c.saida[finais[0].id] || 60);
+  fab.meta = meta; $('#meta').value = Math.round(meta * 100) / 100;
+  const demanda = {};
+  for (const n of finais) demanda[n.id] = meta;
+  for (const id of ordemTopo().reverse()) {
+    const n = nodeId(id), p = c.prod[id];
+    if (!p) continue;
+    const d = demanda[id] || 0;
+    // Máquinas suficientes para produzir d por minuto (arredonda para cima, sem zerar)
+    n.qtd = Math.min(99, Math.max(1, Math.ceil(d / porMin(p, MAQ[n.chave].vel) - 1e-9)));
+    // O que cada insumo precisa chegar, dividido entre as origens que o fornecem
+    for (const e of entradas(p)) {
+      const origens = fab.ligacoes.filter(l => l.para === id && c.prod[l.de]?.produz === e.nome);
+      for (const l of origens) demanda[l.de] = (demanda[l.de] || 0) + d * e.q / origens.length;
+    }
+  }
+  salvar();
+  atualizar();
+  const total = fab.nos.reduce((t, n) => t + n.qtd, 0);
+  aviso(`Ajustado para ${fmt(meta)}/min no produto final: ${total} máquina${total === 1 ? '' : 's'} no total.`);
+}
+$('#auto').addEventListener('click', autoAjustar);
+$('#meta').addEventListener('change', e => { const v = Number(e.target.value); if (v > 0) { fab.meta = v; salvar(); } });
+
+// Área da fábrica ocupa o que sobra da tela (no computador)
+function ajustarAltura() {
+  const grade = $('#grade');
+  if (matchMedia('(max-width:900px)').matches) { grade.style.height = ''; return; }
+  grade.style.height = `calc(100vh - ${document.querySelector('.topo').offsetHeight + 24}px)`;
+}
+addEventListener('resize', ajustarAltura);
+
+// ---------- Início ----------
+async function carregar() {
+  ajustarAltura();
+  mostrarAjuda(!ler(AJUDA));
+  try {
+    await carregarBanco();
+  } catch {
+    $('#vazio').innerHTML = 'Não consegui ler o banco.<br>Rode <code>npm run api</code> e recarregue a página.';
+    return;
+  }
+  // Guarda de sessões antigas: descarta máquinas que não existem mais no banco
+  fab.nos = fab.nos.filter(n => MAQ[n.chave]);
+  seq = fab.nos.reduce((m, n) => Math.max(m, n.id), 0);
+  fab.ligacoes = fab.ligacoes.filter(l => nodeId(l.de) && nodeId(l.para));
+  montarPaleta();
+  if (fab.meta > 0) $('#meta').value = fab.meta;
+  atualizar();
+  ajustar();
+}
+carregar();
 }
 </script>
 </body>
