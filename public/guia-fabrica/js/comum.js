@@ -36,6 +36,8 @@ const icone = i => {
   return `<img class="ico icone-jogo" src="/api/icons/${tipo}/${encodeURIComponent(i.id)}" alt="" loading="lazy"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true" hidden>${FORMAS[i.img[0]](i.img[1])}</svg>`;
 };
 const slot = i => `<span class="slot">${icone(i)}</span>`;
+// Ícone real da máquina (entidade do Factorio); se faltar no banco, mostra um desenho genérico
+const slotMaquina = p => `<span class="slot"><img class="ico icone-jogo" src="/api/icons/item/${p.ico}" alt="" loading="lazy"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true" hidden>${FORMAS.engrenagem('#8b9196')}</svg></span>`;
 const seloDLC = i => i.dlc ? '<span class="dlc">DLC</span>' : '';
 
 // ---------- Busca (barra do topo) ----------
@@ -87,25 +89,32 @@ function montarArvore(raiz) {
 
 // Desenha da base (esquerda) até o produto (direita). Sólidos em esteira, fluidos em cano.
 function desenharArvore(alvo, raiz, { botao = false } = {}) {
-  const L = 140, VAO = 114, H = 72, M = 16;
+  const L = 140, G = 80, H = 72, M = 16, passo = L + G;
   const { nos, folhas, fundo } = montarArvore(raiz);
-  const larg = (fundo + 1) * L + fundo * VAO + 2 * M, alt = Math.max(folhas * H, 120) + 2 * M;
+  // Cada nível ocupa duas colunas: a máquina (à esquerda) e o item (à direita)
+  const larg = 2 * M + passo * (2 * fundo + 1) + L, alt = Math.max(folhas * H, 120) + 2 * M;
   const folga = (alt - 2 * M - folhas * H) / 2;
-  for (const n of nos) { n.x = M + (fundo - n.prof) * (L + VAO); n.y = M + folga + n.linha * H + H / 2; }
+  for (const n of nos) { n.x = M + passo + 2 * (fundo - n.prof) * passo; n.y = M + folga + n.linha * H + H / 2; }
+  // Máquinas: ficam à esquerda do item que fabricam, na mesma linha
+  const maquinas = nos.filter(n => PRODUTORES[n.item.maq]).map(n => ({ n, p: PRODUTORES[n.item.maq], x: n.x - passo }));
+  const entrada = n => (PRODUTORES[n.item.maq] ? n.x - passo : n.x);
   // Encolhe um pouco para caber na tela; abaixo de 80% vira rolagem lateral
   const escala = Math.min(1, Math.max(0.8, (alvo.clientWidth - 2) / larg));
   const ligacoes = nos.filter(n => n.pai);
-  const via = n => `M${n.x + L} ${n.y}H${n.pai.x - 20}V${n.pai.y}H${n.pai.x}`;
+  const via = n => `M${n.x + L} ${n.y}H${entrada(n.pai) - 20}V${n.pai.y}H${entrada(n.pai)}`;
+  const ponte = n => `M${n.x - passo + L} ${n.y}H${n.x}`;
   alvo.innerHTML = `<div class="planta" style="width:${larg}px;height:${alt}px;zoom:${escala}">
     <svg width="${larg}" height="${alt}" aria-hidden="true">
       ${ligacoes.map(n => `<path class="leito ${ehFluido(n.item) ? 'cano' : ''}" d="${via(n)}"/>`).join('')}
+      ${maquinas.map(({ n }) => `<path class="leito ${ehFluido(n.item) ? 'cano' : ''}" d="${ponte(n)}"/>`).join('')}
       ${ligacoes.map(n => `<path class="fluxo ${ehFluido(n.item) ? 'cano' : ''}" data-id="${n.item.id}" ${ehFluido(n.item) ? `style="--cor:${n.item.img[1]}"` : ''} d="${via(n)}"/>`).join('')}
-      ${ligacoes.map(n => `<text x="${(n.x + L + n.pai.x - 20) / 2}" y="${n.y - 12}">${fmt(n.qtd)}× · ${fmtTempo(n.qtd * tempoUnidade(n.item))}</text>`).join('')}
+      ${maquinas.map(({ n }) => `<path class="fluxo ${ehFluido(n.item) ? 'cano' : ''}" d="${ponte(n)}"/>`).join('')}
+      ${ligacoes.map(n => `<text x="${(n.x + L + entrada(n.pai)) / 2}" y="${n.y - 12}">${fmt(n.qtd)}× · ${fmtTempo(n.qtd * tempoUnidade(n.item))}</text>`).join('')}
     </svg>
+    ${maquinas.map(({ n, p, x }) => `<div class="no maq" title="${p.nome}" style="left:${x}px;top:${n.y - 32}px;width:${L}px">${slotMaquina(p)}<span>${p.nome}<small>Velocidade ${fmt(p.vel)}×</small></span></div>`).join('')}
     ${[...nos].sort((a, b) => b.prof - a.prof).map(n => {
       const attrs = `class="no ${n.prof ? '' : 'final'}" data-id="${n.item.id}" data-prof="${n.prof}" style="left:${n.x}px;top:${n.y - 32}px;width:${L}px"`;
-      const maquina = PRODUTORES[n.item.maq]?.nome;
-      const miolo = `${slot(n.item)}<span>${n.item.nome}${maquina ? `<small>${maquina}</small>` : ''}</span>`;
+      const miolo = `${slot(n.item)}<span>${n.item.nome}</span>`;
       return botao ? `<button type="button" ${attrs}>${miolo}</button>` : `<a href="tree.html#${n.item.id}" ${attrs}>${miolo}</a>`;
     }).join('')}</div>`;
   return { nos, fundo };

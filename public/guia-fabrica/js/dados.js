@@ -3,15 +3,16 @@
 const TIPOS = { minerio: 'Minério e brutos', subproduto: 'Subprodutos', maquina: 'Máquinas' };
 
 const PRODUTORES = {
-  mina:   { nome: 'Perfuratriz elétrica', vel: 0.5 },
-  minaG:  { nome: 'Perfuratriz grande', vel: 2.5 },
-  bomba:  { nome: 'Bomba costeira', vel: 1 },
-  poco:   { nome: 'Bomba de petróleo', vel: 1 },
-  forno:  { nome: 'Fornalha de pedra', vel: 1 },
-  monta:  { nome: 'Montadora 2', vel: 0.75 },
-  quim:   { nome: 'Planta química', vel: 1 },
-  refino: { nome: 'Refinaria de petróleo', vel: 1 },
-  fund:   { nome: 'Fundição', vel: 4 },
+  // ico: nome da entidade no Factorio, usado para buscar o ícone real em /api/icons/item/<ico>
+  mina:   { nome: 'Perfuratriz elétrica', vel: 0.5, ico: 'electric-mining-drill' },
+  minaG:  { nome: 'Perfuratriz grande', vel: 2.5, ico: 'big-mining-drill' },
+  bomba:  { nome: 'Bomba costeira', vel: 1, ico: 'offshore-pump' },
+  poco:   { nome: 'Bomba de petróleo', vel: 1, ico: 'pumpjack' },
+  forno:  { nome: 'Fornalha de pedra', vel: 1, ico: 'stone-furnace' },
+  monta:  { nome: 'Montadora 2', vel: 0.75, ico: 'assembling-machine-2' },
+  quim:   { nome: 'Planta química', vel: 1, ico: 'chemical-plant' },
+  refino: { nome: 'Refinaria de petróleo', vel: 1, ico: 'oil-refinery' },
+  fund:   { nome: 'Fundição', vel: 4, ico: 'foundry' },
 };
 
 const SA = 'Space Age';
