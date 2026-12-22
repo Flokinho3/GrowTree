@@ -1,4 +1,4 @@
-# GeowTree — Guia da Fábrica
+# GrowTree — Guia da Fábrica
 
 > **Aviso:** parte dos estilos CSS deste projeto foi criada com ajuda de inteligência artificial.
 
