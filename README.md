@@ -1,5 +1,7 @@
 # GeowTree — Guia da Fábrica
 
+> **Aviso:** parte dos estilos CSS deste projeto foi criada com ajuda de inteligência artificial.
+
 Guia de cadeias de produção para o Factorio. Os dados (receitas, máquinas, ícones e nomes) são exportados da sua instalação do jogo, com os mods habilitados, para um banco SQLite local.
 
 ## Requisitos
