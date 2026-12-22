@@ -11,7 +11,21 @@ node_modules
 dist
 dist-ssr
 *.local
-data/*.sqlite*
+
+# Banco local gerado a partir do jogo
+data/
+*.sqlite*
+
+# Variáveis de ambiente e configurações locais
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Arquivos do sistema e temporários
+Thumbs.db
+desktop.ini
+*.tmp
 
 # Editor directories and files
 .vscode/*
